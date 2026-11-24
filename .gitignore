@@ -118,3 +118,5 @@ run/
 !gradle-wrapper.jar
 /Merged/
 /common/remappedSrc/
+/.opencode/
+/audit/

@@ -172,7 +172,6 @@ public class CraftingScreen extends ParentHandledScreen<CraftingScreenHandler> i
             }
         }));
 
-        //addChild(new EditOptionIcon(moduleCrafter.getX() - 36, moduleCrafter.getY() + 4, 32, 28, this::selectEditOption, this::getEditOption, BACKGROUND_TEXTURE, 339, 25, 512, 512, "miapi.ui.edit_option.hover.info", null));
         addChild(new EditOptionIconRework(moduleCrafter.getX() - 36, moduleCrafter.getY() + 4, 32, 28, this::selectEditOption, this::getEditOption, null, new EditOptionRender() {
             @Override
             public void renderIcon(GuiGraphics drawContext, boolean isSelected, int x, int y, float delta) {
