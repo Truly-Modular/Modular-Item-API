@@ -170,8 +170,8 @@ public class DynamicTrailModel extends DynamicModel<TrailState> {
 
             Vector3f a = MatrixHelper.translatePositionToLocalSpace(poseStack, prev.worldPos, camPos);
 
-            Vector3f b = MatrixHelper.translatePositionToLocalSpace(poseStack, prev.worldPos2, camPos);
-            Vector3f c = MatrixHelper.translatePositionToLocalSpace(poseStack, point.worldPos2, camPos);
+            Vector3f b = MatrixHelper.translatePositionToLocalSpace(poseStack, prev.up, camPos);
+            Vector3f c = MatrixHelper.translatePositionToLocalSpace(poseStack, point.up, camPos);
             Vector3f d = MatrixHelper.translatePositionToLocalSpace(poseStack, point.worldPos, camPos);
 
             if (debug) {

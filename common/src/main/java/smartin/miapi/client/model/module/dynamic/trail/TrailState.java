@@ -29,17 +29,17 @@ public class TrailState extends SimulationState<TrailState> {
 
     public static class TrailPoint {
         public final Vector3f worldPos;
-        public final Vector3f worldPos2;
+        public final Vector3f up;
         public float age;
 
-        public TrailPoint(Vector3f worldPos, Vector3f worldPos2) {
+        public TrailPoint(Vector3f worldPos, Vector3f up) {
             this.worldPos = worldPos;
-            this.worldPos2 = worldPos2;
+            this.up = up;
             this.age = 0f;
         }
 
         public TrailPoint copy() {
-            TrailPoint copy = new TrailPoint(worldPos, worldPos2);
+            TrailPoint copy = new TrailPoint(worldPos, up);
             copy.age = age;
             return copy;
         }
