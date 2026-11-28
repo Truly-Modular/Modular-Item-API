@@ -9,7 +9,7 @@ public abstract class SimulationState<S extends SimulationState<S>> {
     public PoseStack pose = new PoseStack();
     public Vec3 cameraPose = MatrixHelper.getCamPos();
 
-    public abstract S copy();
+    public abstract void copy(S source,S target);
 
-    public abstract S interpolate(float delta, S other);
+    public abstract void interpolate(float delta, S first, S second, S target);
 }

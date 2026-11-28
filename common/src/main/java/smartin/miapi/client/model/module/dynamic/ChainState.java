@@ -19,6 +19,7 @@ public class ChainState extends SimulationState<ChainState> {
 
     public ChainState(List<ChainModel.ChainEntry> chain, MiapiModel.RenderContext context, Vec3 cameraPos, Vector3f gravity) {
         sim = new ChainSimulationState();
+        this.cameraPose = cameraPos;
 
         Vector3f worldOrigin = getWorldOrigin(context, cameraPos);
         Vector3f direction = getInitialDirection(gravity);
@@ -34,56 +35,47 @@ public class ChainState extends SimulationState<ChainState> {
         ChainMover.resolveTransforms(context.matrices().last().pose(), this);
     }
 
-    private ChainState(ChainState source) {
-        this.sim = copySimulation(source.sim);
+    private void copySimulation(
+            ChainSimulationState source,
+            ChainSimulationState target
+    ) {
+        target.handlePos.set(source.handlePos);
+        target.prevHandlePos.set(source.prevHandlePos);
 
-        this.lastTime = source.lastTime;
-        this.pose = source.pose;
-        this.cameraPose = source.cameraPose;
+        target.prevDt = source.prevDt;
 
-        this.lastProjection.set(source.lastProjection);
-    }
-
-    private ChainSimulationState copySimulation(ChainSimulationState source) {
-        ChainSimulationState result = new ChainSimulationState();
-
-        result.handlePos.set(source.handlePos);
-        result.prevHandlePos.set(source.prevHandlePos);
-
-        result.nodes = new ChainNode[source.nodes.length];
+        target.prevRootDelta.set(source.prevRootDelta);
+        target.rootDelta.set(source.rootDelta);
+        target.rootAcceleration.set(source.rootAcceleration);
 
         for (int i = 0; i < source.nodes.length; i++) {
             ChainNode original = source.nodes[i];
-            ChainNode copy = new ChainNode();
+            ChainNode copy = target.nodes[i];
 
             copy.pos.set(original.pos);
             copy.prevPos.set(original.prevPos);
+            copy.force.set(original.force);
 
             copy.locked = original.locked;
             copy.collide = original.collide;
-            copy.gravity = original.gravity;
             copy.entityCollide = original.entityCollide;
+            copy.gravity = original.gravity;
 
-            result.nodes[i] = copy;
+            copy.resistance = original.resistance;
+            copy.hadCollision = original.hadCollision;
+            copy.inverseMass = original.inverseMass;
         }
-
-        result.segments = new ChainSegment[source.segments.length];
 
         for (int i = 0; i < source.segments.length; i++) {
             ChainSegment original = source.segments[i];
+            ChainSegment copy = target.segments[i];
 
-            ChainSegment copy = new ChainSegment(
-                    original.a,
-                    original.b,
-                    original.restLength
-            );
-
+            copy.restLength = original.restLength;
+            copy.radius = original.radius;
             copy.collide = original.collide;
-
-            result.segments[i] = copy;
+            copy.desiredLength = original.desiredLength;
+            copy.rot.set(original.rot);
         }
-
-        return result;
     }
 
     private Vector3f getWorldOrigin(MiapiModel.RenderContext context, Vec3 cameraPos) {
@@ -164,44 +156,77 @@ public class ChainState extends SimulationState<ChainState> {
     }
 
     @Override
-    public ChainState copy() {
-        return new ChainState(this);
+    public void copy(ChainState source, ChainState target) {
+        target.lastTime = source.lastTime;
+        target.pose = source.pose;
+        target.cameraPose = source.cameraPose;
+
+        target.lastProjection.set(source.lastProjection);
+
+        target.copySimulation(source.sim, target.sim);
+
+        if (source.linkTransforms != null) {
+            if (target.linkTransforms == null ||
+                target.linkTransforms.length != source.linkTransforms.length) {
+                target.linkTransforms = new Matrix4f[source.linkTransforms.length];
+
+                for (int i = 0; i < target.linkTransforms.length; i++) {
+                    target.linkTransforms[i] = new Matrix4f();
+                }
+            }
+
+            for (int i = 0; i < source.linkTransforms.length; i++) {
+                target.linkTransforms[i].set(source.linkTransforms[i]);
+            }
+        }
     }
 
     @Override
-    public ChainState interpolate(float delta, ChainState other) {
-        ChainState result = copy();
-
-        if (sim.nodes.length != other.sim.nodes.length) {
-            return result;
-        }
-
+    public void interpolate(float delta, ChainState first, ChainState second, ChainState target) {
         delta = Math.clamp(delta, 0.0f, 1.0f);
 
-        result.sim.handlePos.lerp(other.sim.handlePos, delta);
+        target.lastTime = first.lastTime;
+        target.pose = first.pose;
+        target.cameraPose = first.cameraPose;
 
-        result.sim.prevHandlePos.lerp(
-                other.sim.prevHandlePos,
-                delta
-        );
-
-        for (int i = 0; i < sim.nodes.length; i++) {
-            result.sim.nodes[i].pos.lerp(
-                    other.sim.nodes[i].pos,
-                    delta
-            );
-
-            result.sim.nodes[i].prevPos.lerp(
-                    other.sim.nodes[i].prevPos,
-                    delta
-            );
+        if (first.sim.nodes.length != second.sim.nodes.length ||
+            first.sim.segments.length != second.sim.segments.length ||
+            first.sim.nodes.length != target.sim.nodes.length ||
+            first.sim.segments.length != target.sim.segments.length) {
+            copy(first, target);
+            return;
         }
 
-        result.lastProjection.lerp(
-                other.lastProjection,
-                delta
-        );
+        target.sim.handlePos.set(first.sim.handlePos).lerp(second.sim.handlePos, delta);
+        target.sim.prevHandlePos.set(first.sim.prevHandlePos).lerp(second.sim.prevHandlePos, delta);
 
-        return result;
+        for (int i = 0; i < first.sim.nodes.length; i++) {
+            ChainNode a = first.sim.nodes[i];
+            ChainNode b = second.sim.nodes[i];
+            ChainNode out = target.sim.nodes[i];
+
+            out.pos.set(a.pos).lerp(b.pos, delta);
+            out.prevPos.set(a.prevPos).lerp(b.prevPos, delta);
+
+            // Discrete properties come from the first state.
+            out.locked = a.locked;
+            out.collide = a.collide;
+            out.gravity = a.gravity;
+            out.entityCollide = a.entityCollide;
+        }
+
+        target.lastProjection.set(first.lastProjection).lerp(second.lastProjection, delta);
+
+        if (first.linkTransforms != null &&
+            second.linkTransforms != null &&
+            target.linkTransforms != null &&
+            first.linkTransforms.length == second.linkTransforms.length &&
+            target.linkTransforms.length == first.linkTransforms.length) {
+
+            for (int i = 0; i < first.linkTransforms.length; i++) {
+                target.linkTransforms[i].set(first.linkTransforms[i])
+                        .lerp(second.linkTransforms[i], delta);
+            }
+        }
     }
 }

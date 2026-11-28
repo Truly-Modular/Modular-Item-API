@@ -9,22 +9,19 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 public class TrailState extends SimulationState<TrailState> {
 
     @Override
-    public TrailState copy() {
-        TrailState copy = new TrailState();
+    public void copy(TrailState source, TrailState target) {
+        target.points.clear();
 
-        for (TrailPoint point : points) {
-            TrailPoint copiedPoint = point.copy();
-            copy.points.addLast(copiedPoint);
+        for (TrailPoint point : source.points) {
+            target.points.addLast(point.copy());
         }
 
-        copy.lastSpawnTime = lastSpawnTime;
-        return copy;
+        target.lastSpawnTime = source.lastSpawnTime;
     }
 
     @Override
-    public TrailState interpolate(float delta, TrailState other) {
-        //nothing to interpolate.
-        return this.copy();
+    public void interpolate(float delta, TrailState first, TrailState second, TrailState target) {
+        copy(first, target);
     }
 
     public static class TrailPoint {

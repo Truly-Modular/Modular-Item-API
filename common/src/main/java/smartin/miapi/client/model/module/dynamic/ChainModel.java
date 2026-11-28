@@ -12,6 +12,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import smartin.miapi.Miapi;
 import smartin.miapi.client.model.MiapiModel;
+import smartin.miapi.client.model.module.dynamic.processor.FixedTimeStampPhysicsProcessor;
 import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
 import smartin.miapi.client.model.module.dynamic.verlet.ChainMover;
 import smartin.miapi.client.model.module.dynamic.verlet.ChainNode;
@@ -33,6 +34,7 @@ public class ChainModel extends DynamicModel<ChainState> {
     public float fakeDampness;
 
     public ChainModel(List<ChainEntry> chain, float radius, float rigidness, int iterations, Transform transform, boolean debug, float fakeDampness) {
+        super(new FixedTimeStampPhysicsProcessor<>(60));
         this.chain = chain;
         this.radius = radius;
         this.transform = transform;
@@ -49,9 +51,9 @@ public class ChainModel extends DynamicModel<ChainState> {
 
 
     @Override
-    public ChainState updatePhysics(ChainState lastState, LivingEntity entity, double deltaTime, PoseStack pose, Vector3f down, ItemDisplayContext c) {
+    public void updatePhysics(ChainState lastState, LivingEntity entity, double deltaTime, PoseStack pose, Vector3f down, ItemDisplayContext c) {
         if (deltaTime < 1e-10) {
-            return lastState;
+            return;
         }
         Vector3f currentPos = MatrixHelper.translatePositionToWorldSpace(pose, new Vector3f(0, 0, 0), lastState.cameraPose);
         ChainSimulationState sim = lastState.sim;
@@ -72,9 +74,8 @@ public class ChainModel extends DynamicModel<ChainState> {
                 sim.prevHandlePos.set(sim.handlePos);
                 fullLastPos.lerp(currentPos, deltaPercent, sim.handlePos);
             }
-        }), minIterations * 2, true, deltaTime, 0.98f, rigidness, sim, down, iterations, ui, lastState.cameraPose, entity);
+        }), minIterations * 2, true, deltaTime / 20, 0.98f, rigidness, sim, down, iterations, ui, lastState.cameraPose, entity);
         ChainMover.resolveTransforms(pose.last().pose(), lastState);
-        return lastState;
     }
 
     public static void drawLine(PoseStack poseStack, MultiBufferSource buffer, Vector3f start, Vector3f end, float r, float g, float b, float a) {
@@ -128,11 +129,10 @@ public class ChainModel extends DynamicModel<ChainState> {
     protected void renderDynamic(RenderContext context, Vector3f start, Matrix4f end, ChainState state) {
         renderChainDynForward(context, state);
         Minecraft.getInstance().getProfiler().push("copy test");
-        state.copy();
         Minecraft.getInstance().getProfiler().pop();
 
         Minecraft.getInstance().getProfiler().push("interpolation");
-        state.interpolate(2,state);
+        //state.interpolate(2,state);
         Minecraft.getInstance().getProfiler().pop();
     }
 

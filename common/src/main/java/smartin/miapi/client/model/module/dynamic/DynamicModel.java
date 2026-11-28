@@ -11,8 +11,7 @@ import org.joml.Vector3f;
 import smartin.miapi.client.MiapiClient;
 import smartin.miapi.client.model.MiapiModel;
 import smartin.miapi.client.model.module.dynamic.processor.PhysicsProcessor;
-import smartin.miapi.client.model.module.dynamic.thread.DynamicModelPhysicsWork;
-import smartin.miapi.client.model.module.dynamic.thread.PhysicsScheduler;
+import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
 
 /**
  * Dynamic model class with util for animation and models that move their submodules.
@@ -22,13 +21,17 @@ import smartin.miapi.client.model.module.dynamic.thread.PhysicsScheduler;
  */
 public abstract class DynamicModel<S extends SimulationState<S>>
         implements MiapiModel {
-
-    private S lastState;
     private S currentState;
     public boolean multiThreadPhysicsUpdate = true;
     public PhysicsProcessor<S> processor;
     public boolean init = false;
     public Matrix4f endState = new Matrix4f().identity();
+    public WorldPhysicsAccess worldPhysicsAccess = WorldPhysicsAccess.CLIENT_WORLD;
+
+    protected DynamicModel(PhysicsProcessor<S> processor) {
+        this.processor = processor;
+        processor.setModel(this);
+    }
 
 
     private S getState(RenderContext context) {
@@ -66,15 +69,14 @@ public abstract class DynamicModel<S extends SimulationState<S>>
 
         Minecraft.getInstance().getProfiler().push("Physics");
         if (deltaSeconds > 0) {
-            queuePhysicsUpdate(state, MatrixHelper.getCamPos(), new Vector3f(CURRENT_GRAVITY), context, deltaSeconds);
+            currentState = processor.getRenderState(MatrixHelper.getCamPos(), new Vector3f(CURRENT_GRAVITY), true, context, now, worldPhysicsAccess);
         }
         Minecraft.getInstance().getProfiler().pop();
 
         Minecraft.getInstance().getProfiler().push("Rendering");
         Vector3f start = new Vector3f();
         Matrix4f end = computeEnd(state, context.matrices());
-
-        renderDynamic(context, start, end, state);
+        renderDynamic(context, start, end, currentState);
 
         Minecraft.getInstance().getProfiler().pop();
     }
@@ -88,35 +90,11 @@ public abstract class DynamicModel<S extends SimulationState<S>>
      */
     public abstract S createState(Vec3 pos, RenderContext context, Vector3f down);
 
-    protected void queuePhysicsUpdate(S state,
-                                      Vec3 camPos,
-                                      Vector3f down,
-                                      RenderContext context, double deltaSecond) {
-        state.pose = new PoseStack();
-        state.pose.last().pose().set(context.matrices().last().pose());
-        state.cameraPose = camPos;
-        //updatePhysics(state, context.entity(), (float) deltaSecond, context.matrices(), down, context.transformationMode());
-        if (multiThreadPhysicsUpdate) {
-            PhysicsScheduler.submit(
-                    new DynamicModelPhysicsWork<>(
-                            this,
-                            state,
-                            context.transformationMode(),
-                            context.entity(),
-                            down,
-                            deltaSecond
-                    )
-            );
-        } else {
-            updatePhysics(state, context.entity(), (float) deltaSecond, context.matrices(), down, context.transformationMode());
-        }
-    }
-
     /**
      * Physics update.
      * TODO: add option to run this on worker threads without bugs.
      */
-    public abstract S updatePhysics(
+    public abstract void updatePhysics(
             S lastState,
             @Nullable LivingEntity entity,
             double delta,

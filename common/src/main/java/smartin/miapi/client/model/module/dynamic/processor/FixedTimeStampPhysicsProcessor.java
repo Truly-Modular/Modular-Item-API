@@ -1,4 +1,3 @@
-
 package smartin.miapi.client.model.module.dynamic.processor;
 
 import smartin.miapi.client.model.module.dynamic.SimulationState;
@@ -9,51 +8,61 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class FixedTimeStampPhysicsProcessor<S extends SimulationState<S>> extends AsyncPhysicsProcessor<S> {
-    private final long milliseconds;
-    private volatile long lastUsedTimeStamp;
-    private final AtomicReference<ScheduledExecutorService> EXECUTOR = new AtomicReference<>();
+    private static final long IDLE_TIMEOUT_NANOS = TimeUnit.SECONDS.toNanos(10);
+    private final long periodNanos;
+    private volatile long lastUsedTimeNanos;
+    private final AtomicReference<ScheduledExecutorService> executor = new AtomicReference<>();
 
     public FixedTimeStampPhysicsProcessor(long timesPerSecond) {
         super(new Interpolator.UseLast<>());
+
         if (timesPerSecond <= 0) {
             throw new IllegalArgumentException("timesPerSecond must be positive");
         }
-        milliseconds = Math.max(1, 1000 / timesPerSecond);
-        queuePhysicsUpdate();
-    }
 
+        periodNanos = Math.max(1, TimeUnit.SECONDS.toNanos(1) / timesPerSecond);
+    }
 
     private void processPhysics() {
         if (isNotInitialized()) {
             return;
         }
 
-        PhysicsFrame<S> frame = scedulesPhysicsFrame.getAndSet(null);
+        PhysicsFrame<S> frame = collectPhysicsFrame();
 
         if (frame == null) {
-            if (System.currentTimeMillis() - lastUsedTimeStamp > 1000 * 10) {
-                ScheduledExecutorService executorService = EXECUTOR.getAndSet(null);
-                if (executorService != null) {
-                    executorService.shutdown();
+            if (System.nanoTime() - lastUsedTimeNanos > IDLE_TIMEOUT_NANOS) {
+                ScheduledExecutorService old = executor.getAndSet(null);
+
+                if (old != null) {
+                    old.shutdown();
                 }
             }
+
             return;
         }
-        lastUsedTimeStamp = System.currentTimeMillis();
-        S newState = frame.lastState();
-        submitNextRenderState(new RenderFrame<>(frame.beforeTimeStamp() + frame.delta(), frame.handPos(), newState));
+
+        lastUsedTimeNanos = System.nanoTime();
+
+        frame.writeFrame().copy(frame.lastFrame(), frame.writeFrame());
+        frame.writeFrame().cameraPose = frame.cameraPos();
+        frame.writeFrame().pose = frame.pose();
+        model.updatePhysics(frame.writeFrame(), frame.entity(), frame.delta(), frame.pose(), frame.gravity(), frame.context());
+        S completedState = frame.writeFrame();
+
+        submitPhysicsFrame(new PhysicsFrame<>(frame.beforeTimeStamp() + frame.delta(), frame.delta(), frame.handPos(), frame.cameraPos(), frame.gravity(), frame.entity(), frame.pose(), frame.context(), frame.lastFrame(), completedState));
     }
 
-    @Override
-    void queuePhysicsUpdate() {
-        EXECUTOR.getAndUpdate(old -> {
+    @Override void queuePhysicsUpdate() {
+        executor.getAndUpdate(old -> {
             if (old != null) {
                 return old;
             }
-            lastUsedTimeStamp = System.currentTimeMillis();
-            ScheduledExecutorService executorService = Executors.newSingleThreadScheduledExecutor();
-            executorService.scheduleAtFixedRate(this::processPhysics, milliseconds, milliseconds, TimeUnit.MILLISECONDS);
-            return executorService;
+            lastUsedTimeNanos = System.nanoTime();
+            ScheduledExecutorService service = Executors.newSingleThreadScheduledExecutor();
+            service.scheduleAtFixedRate(this::processPhysics, periodNanos, periodNanos, TimeUnit.NANOSECONDS);
+
+            return service;
         });
     }
 }

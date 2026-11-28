@@ -18,6 +18,7 @@ import smartin.miapi.client.atlas.VertexConsumerProvider;
 import smartin.miapi.client.model.module.dynamic.ChainModel;
 import smartin.miapi.client.model.module.dynamic.DynamicModel;
 import smartin.miapi.client.model.module.dynamic.MatrixHelper;
+import smartin.miapi.client.model.module.dynamic.processor.SyncronusPhysicsProcessor;
 import smartin.miapi.config.MiapiConfig;
 import smartin.miapi.item.modular.Transform;
 import smartin.miapi.modules.ModuleInstance;
@@ -55,6 +56,7 @@ public class DynamicTrailModel extends DynamicModel<TrailState> {
             ModuleInstance moduleInstance,
             List<ItemDisplayContext> whiteList
     ) {
+        super(new SyncronusPhysicsProcessor<>());
         this.maxPoints = maxPoints;
         this.pointLifetime = pointLifetime;
         this.sampleInterval = sampleInterval;
@@ -75,7 +77,7 @@ public class DynamicTrailModel extends DynamicModel<TrailState> {
     }
 
     @Override
-    public TrailState updatePhysics(
+    public void updatePhysics(
             TrailState lastState,
             @Nullable LivingEntity entity,
             double delta,
@@ -84,7 +86,7 @@ public class DynamicTrailModel extends DynamicModel<TrailState> {
             ItemDisplayContext context
     ) {
         if (!whiteList.contains(context)) {
-            return lastState;
+            return;
         }
         pose.pushPose();
         pose.mulPose(transform.toMatrix());
@@ -100,7 +102,7 @@ public class DynamicTrailModel extends DynamicModel<TrailState> {
         }
         if (currentTime - lastState.lastSpawnTime < sampleInterval) {
             pose.popPose();
-            return lastState;
+            return;
         }
         lastState.lastSpawnTime = currentTime;
 
@@ -125,7 +127,7 @@ public class DynamicTrailModel extends DynamicModel<TrailState> {
             lastState.points.removeFirst();
         }
         pose.popPose();
-        return lastState;
+        return;
     }
 
 

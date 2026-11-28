@@ -6,6 +6,7 @@ import oshi.annotation.concurrent.NotThreadSafe;
 import smartin.miapi.client.model.MiapiModel;
 import smartin.miapi.client.model.module.dynamic.DynamicModel;
 import smartin.miapi.client.model.module.dynamic.SimulationState;
+import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
 
 public interface PhysicsProcessor<S extends SimulationState<S>> {
 
@@ -15,5 +16,7 @@ public interface PhysicsProcessor<S extends SimulationState<S>> {
                      boolean worldCollision,
                      MiapiModel.RenderContext context,
                      double currentTick,
-                     DynamicModel<S> model);
+                     WorldPhysicsAccess physicsAccess);
+
+    void setModel(DynamicModel<S> sDynamicModel);
 }
