@@ -12,7 +12,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import smartin.miapi.Miapi;
 import smartin.miapi.client.model.MiapiModel;
-import smartin.miapi.client.model.module.dynamic.processor.FixedTimeStampPhysicsProcessor;
+import smartin.miapi.client.model.module.dynamic.processor.SyncronusPhysicsProcessor;
 import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
 import smartin.miapi.client.model.module.dynamic.verlet.ChainMover;
 import smartin.miapi.client.model.module.dynamic.verlet.ChainNode;
@@ -34,7 +34,8 @@ public class ChainModel extends DynamicModel<ChainState> {
     public float fakeDampness;
 
     public ChainModel(List<ChainEntry> chain, float radius, float rigidness, int iterations, Transform transform, boolean debug, float fakeDampness) {
-        super(new FixedTimeStampPhysicsProcessor<>(60));
+        //super(new FixedTimeStampPhysicsProcessor<>(60));
+        super(new SyncronusPhysicsProcessor<>());
         this.chain = chain;
         this.radius = radius;
         this.transform = transform;

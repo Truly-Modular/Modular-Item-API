@@ -117,7 +117,7 @@ public class MiapiClient {
 
     public static void init() {
         ClientEvents.CLIENT_TICK.register((instance -> {
-            if (instance.level != null && false) {
+            if (instance.level != null) {
                 tick.set((int) instance.level.getGameTime());
             } else {
                 tick.addAndGet(1);

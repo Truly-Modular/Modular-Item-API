@@ -1,5 +1,6 @@
 package smartin.miapi.client.model.module.dynamic.processor;
 
+import smartin.miapi.Miapi;
 import smartin.miapi.client.model.module.dynamic.SimulationState;
 
 import java.util.concurrent.Executors;
@@ -49,7 +50,7 @@ public class FixedTimeStampPhysicsProcessor<S extends SimulationState<S>> extend
         frame.writeFrame().pose = frame.pose();
         model.updatePhysics(frame.writeFrame(), frame.entity(), frame.delta(), frame.pose(), frame.gravity(), frame.context());
         S completedState = frame.writeFrame();
-
+        Miapi.LOGGER.info("physics update with delta " + frame.delta());
         submitPhysicsFrame(new PhysicsFrame<>(frame.beforeTimeStamp() + frame.delta(), frame.delta(), frame.handPos(), frame.cameraPos(), frame.gravity(), frame.entity(), frame.pose(), frame.context(), frame.lastFrame(), completedState));
     }
 
