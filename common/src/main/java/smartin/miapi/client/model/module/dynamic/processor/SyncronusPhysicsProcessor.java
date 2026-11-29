@@ -19,7 +19,11 @@ public class SyncronusPhysicsProcessor<S extends SimulationState<S>> implements 
             state = model.createState(timeStamp, projection, cameraPos, startWorldPos, gravity);
             lastTick = timeStamp;
         }
-        model.updatePhysics(state, cameraPos, startWorldPos, gravity, false, WorldPhysicsAccess.CLIENT_WORLD, timeStamp);
+        state.cameraPos = cameraPos;;
+        state.projection = projection;
+        state.startWorldPos = startWorldPos;
+        model.updatePhysics(state, cameraPos, startWorldPos, gravity, worldCollision, physicsAccess, timeStamp);
+        state.timeStamp = timeStamp;
         return state;
     }
 

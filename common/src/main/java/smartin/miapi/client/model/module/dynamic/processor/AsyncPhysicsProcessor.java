@@ -118,7 +118,7 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
         double delta = timeStamp - lastTick;
 
         if (delta > 0) {
-            if (schedulePhysicsFrame(timeStamp, delta, start, cameraPos, gravity, entity, projection)) {
+            if (schedulePhysicsFrame(timeStamp, delta, start, cameraPos, gravity, entity, projection, physicsAccess, worldCollision)) {
                 lastTick = timeStamp;
                 queuePhysicsUpdate();
             }
@@ -127,7 +127,7 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
         return interpolator.getRenderState(start, timeStamp);
     }
 
-    private boolean schedulePhysicsFrame(double currentTick, double delta, Vector3f start, Vec3 camPos, Vector3f down, @Nullable LivingEntity livingEntity, Matrix4f projection) {
+    private boolean schedulePhysicsFrame(double currentTick, double delta, Vector3f start, Vec3 camPos, Vector3f down, @Nullable LivingEntity livingEntity, Matrix4f projection, WorldPhysicsAccess physicsAccess, boolean worldCollision) {
         synchronized (scheduledLock) {
             if (physicsUpdateInFlight) {
                 return false;
@@ -136,12 +136,12 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
 
             if (existing == null) {
                 S writableState = interpolator.getWriteableState(stateCreator);
-                scheduledPhysicsFrame = new PhysicsFrame<>(currentTick - delta, delta, start, camPos, new Vector3f(down), livingEntity, projection, lastPhysicsState, writableState);
+                scheduledPhysicsFrame = new PhysicsFrame<>(currentTick - delta, delta, start, camPos, new Vector3f(down), livingEntity, projection, lastPhysicsState, writableState, physicsAccess, worldCollision);
                 return true;
             } else {
                 // Merge the update into the existing scheduled frame.
                 // Its writable state is still owned by the scheduled frame.
-                scheduledPhysicsFrame = new PhysicsFrame<>(existing.beforeTimeStamp(), existing.delta() + delta, start, camPos, new Vector3f(down), livingEntity, projection, existing.lastFrame(), existing.writeFrame());
+                scheduledPhysicsFrame = new PhysicsFrame<>(existing.beforeTimeStamp(), existing.delta() + delta, start, camPos, new Vector3f(down), livingEntity, projection, existing.lastFrame(), existing.writeFrame(), physicsAccess, worldCollision);
                 return true;
             }
         }
@@ -159,7 +159,7 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
      */
     public record PhysicsFrame<S>(double beforeTimeStamp, double delta, Vector3f handPos, Vec3 cameraPos,
                                   Vector3f gravity, @Nullable LivingEntity entity, Matrix4f pose, S lastFrame,
-                                  S writeFrame) {
+                                  S writeFrame, WorldPhysicsAccess physicsAccess, boolean collision) {
         public double timeStamp() {
             return beforeTimeStamp + delta;
         }

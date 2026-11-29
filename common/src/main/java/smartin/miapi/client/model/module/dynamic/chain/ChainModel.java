@@ -11,7 +11,7 @@ import smartin.miapi.Miapi;
 import smartin.miapi.client.model.MiapiModel;
 import smartin.miapi.client.model.module.dynamic.DynamicModel;
 import smartin.miapi.client.model.module.dynamic.WorldPhysicsAccess;
-import smartin.miapi.client.model.module.dynamic.processor.SyncronusPhysicsProcessor;
+import smartin.miapi.client.model.module.dynamic.processor.FixedTimeStampPhysicsProcessor;
 import smartin.miapi.client.model.module.dynamic.verlet.ChainMover;
 import smartin.miapi.client.model.module.dynamic.verlet.ChainSimulationState;
 import smartin.miapi.client.model.module.dynamic.verlet.VerletIntegrator;
@@ -32,7 +32,8 @@ public class ChainModel extends DynamicModel<ChainState> {
     public float fakeDampness;
 
     public ChainModel(List<ChainEntry> chain, float radius, float rigidness, int iterations, Transform transform, boolean debug, float fakeDampness) {
-        super(new SyncronusPhysicsProcessor<>());
+        //super(new SyncronusPhysicsProcessor<>());
+        super(new FixedTimeStampPhysicsProcessor<>(60));
 
         this.chain = chain;
         this.radius = radius;
@@ -85,9 +86,9 @@ public class ChainModel extends DynamicModel<ChainState> {
 
                 fullLastPos.lerp(currentPos, deltaPercent, simulation.handlePos);
             }
-        }), minIterations * 2, worldCollision, deltaTime / 20.0, 0.98f, rigidness, sim, gravity, iterations, false, camPos,null);
+        }), minIterations * 2, worldCollision, deltaTime/5, 0.98f, rigidness, sim, gravity, iterations, false, camPos,null);
 
-        ChainMover.resolveTransforms(lastState.lastProjection, lastState);
+        ChainMover.resolveTransforms(lastState.projection, lastState);
     }
 
     public static void drawLine(PoseStack poseStack, MultiBufferSource buffer, Vector3f start, Vector3f end, float r, float g, float b, float a) {

@@ -13,9 +13,7 @@ import smartin.miapi.client.model.module.dynamic.verlet.ChainSimulationState;
 import java.util.List;
 
 public class ChainState extends SimulationState<ChainState> {
-
     public final ChainSimulationState sim;
-    public final Matrix4f lastProjection = new Matrix4f();
     public Matrix4f[] linkTransforms;
 
     public ChainState(List<ChainModel.ChainEntry> chain, double timeStamp, Matrix4f projection, Vec3 cameraPos, Vector3f startWorldPos, Vector3f gravity) {
@@ -176,8 +174,6 @@ public class ChainState extends SimulationState<ChainState> {
     @Override public void copy(ChainState source, ChainState target) {
         super.copy(source, target);
 
-        target.lastProjection.set(source.lastProjection);
-
         target.copySimulation(source.sim, target.sim);
 
         copyLinkTransforms(source, target);
@@ -214,7 +210,6 @@ public class ChainState extends SimulationState<ChainState> {
             out.entityCollide = a.entityCollide;
         }
 
-        target.lastProjection.set(first.lastProjection).lerp(second.lastProjection, delta);
 
         if (first.linkTransforms == null || second.linkTransforms == null || first.linkTransforms.length != second.linkTransforms.length) {
 
