@@ -114,17 +114,16 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
             initFrame(timeStamp, projection, cameraPos, startWorldPos, gravity, model);
         }
 
-        Vector3f start = new Vector3f();
         double delta = timeStamp - lastTick;
 
         if (delta > 0) {
-            if (schedulePhysicsFrame(timeStamp, delta, start, cameraPos, gravity, entity, projection, physicsAccess, worldCollision)) {
+            if (schedulePhysicsFrame(timeStamp, delta, startWorldPos, cameraPos, gravity, entity, projection, physicsAccess, worldCollision)) {
                 lastTick = timeStamp;
                 queuePhysicsUpdate();
             }
         }
 
-        return interpolator.getRenderState(start, timeStamp);
+        return interpolator.getRenderState(startWorldPos, timeStamp);
     }
 
     private boolean schedulePhysicsFrame(double currentTick, double delta, Vector3f start, Vec3 camPos, Vector3f down, @Nullable LivingEntity livingEntity, Matrix4f projection, WorldPhysicsAccess physicsAccess, boolean worldCollision) {
