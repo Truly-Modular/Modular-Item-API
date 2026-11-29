@@ -1,4 +1,4 @@
-package smartin.miapi.client.model.module.dynamic;
+package smartin.miapi.client.model.module.dynamic.chain;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -6,7 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
-import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
+import smartin.miapi.client.model.module.dynamic.WorldPhysicsAccess;
 
 public class ChainCollisionUtil {
 

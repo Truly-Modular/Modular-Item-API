@@ -12,7 +12,7 @@ import smartin.miapi.Miapi;
 import smartin.miapi.client.model.MiapiItemModel;
 import smartin.miapi.client.model.MiapiModel;
 import smartin.miapi.client.model.module.BakedMiapiModel;
-import smartin.miapi.client.model.module.dynamic.ChainModel;
+import smartin.miapi.client.model.module.dynamic.chain.ChainModel;
 import smartin.miapi.item.modular.Transform;
 import smartin.miapi.modules.properties.render.baked.ModelData;
 import smartin.miapi.modules.properties.render.baked.ModelManager;

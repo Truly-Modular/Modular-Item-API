@@ -3,7 +3,7 @@ package smartin.miapi.client.model.module.dynamic.verlet;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import smartin.miapi.client.model.module.dynamic.ChainState;
+import smartin.miapi.client.model.module.dynamic.chain.ChainState;
 import smartin.miapi.client.model.module.dynamic.MatrixHelper;
 
 public class ChainMover {
@@ -32,15 +32,15 @@ public class ChainMover {
 
 
     public static void resolveTransforms(Matrix4f rootMatrix, ChainState state) {
-        Vector3f root = MatrixHelper.translateVectorToLocalSpace(state.sim.nodes[0].pos, state.cameraPose, rootMatrix);
+        Vector3f root = MatrixHelper.translateVectorToLocalSpace(state.sim.nodes[0].pos, state.cameraPos, rootMatrix);
 
         Vector3f previousForward = null;
         Vector3f up = new Vector3f(0, 1, 0);
 
         for (int i = 0; i < state.sim.segments.length; i++) {
 
-            Vector3f a = MatrixHelper.translateVectorToLocalSpace(state.sim.nodes[i].pos, state.cameraPose, rootMatrix);
-            Vector3f b = MatrixHelper.translateVectorToLocalSpace(state.sim.nodes[i + 1].pos, state.cameraPose, rootMatrix);
+            Vector3f a = MatrixHelper.translateVectorToLocalSpace(state.sim.nodes[i].pos, state.cameraPos, rootMatrix);
+            Vector3f b = MatrixHelper.translateVectorToLocalSpace(state.sim.nodes[i + 1].pos, state.cameraPos, rootMatrix);
             Vector3f delta = new Vector3f(b).sub(a);
             float len = delta.length();
 

@@ -1,18 +1,15 @@
-
 package smartin.miapi.client.model.module.dynamic.processor;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import oshi.annotation.concurrent.NotThreadSafe;
 import oshi.annotation.concurrent.ThreadSafe;
-import smartin.miapi.client.model.MiapiModel;
 import smartin.miapi.client.model.module.dynamic.DynamicModel;
 import smartin.miapi.client.model.module.dynamic.SimulationState;
-import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
+import smartin.miapi.client.model.module.dynamic.WorldPhysicsAccess;
 
 import java.util.function.Supplier;
 
@@ -34,36 +31,18 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
         this.interpolator = interpolator;
     }
 
-    @Override
-    public void setModel(DynamicModel<S> dynamicModel) {
+    @Override public void setModel(DynamicModel<S> dynamicModel) {
         this.model = dynamicModel;
     }
 
-    private Supplier<S> createStateSupplier(
-            Vec3 camPos,
-            MiapiModel.RenderContext context,
-            Vector3f down
-    ) {
-        Vector3f downCopy = new Vector3f(down);
-
-        return () -> model.createState(
-                camPos,
-                context,
-                new Vector3f(downCopy)
-        );
+    private Supplier<S> createStateSupplier(double timeStamp, Matrix4f projection, Vec3 cameraPos, Vector3f startWorldPos, Vector3f gravity) {
+        return () -> model.createState(timeStamp, projection, cameraPos, startWorldPos, gravity);
     }
 
-    @NotThreadSafe
-    public void initFrame(
-            Vec3 camPos,
-            Vector3f down,
-            MiapiModel.RenderContext context,
-            double currentTick,
-            DynamicModel<S> model
-    ) {
+    @NotThreadSafe public void initFrame(double timeStamp, Matrix4f projection, Vec3 cameraPos, Vector3f startWorldPos, Vector3f gravity, DynamicModel<S> model) {
         this.model = model;
 
-        Supplier<S> creator = createStateSupplier(camPos, context, down);
+        Supplier<S> creator = createStateSupplier(timeStamp, projection, cameraPos, startWorldPos, gravity);
         this.stateCreator = creator;
 
         S initialState = creator.get();
@@ -74,25 +53,18 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
         synchronized (physicsStateLock) {
             lastPhysicsState = initialState;
 
-            interpolator.submitPhysicsFrame(
-                    initialState,
-                    copiedState,
-                    creator
-            );
+            interpolator.submitPhysicsFrame(initialState, copiedState, creator);
         }
 
-        lastTick = currentTick;
+        lastTick = timeStamp;
     }
 
-    @NotThreadSafe
-    abstract void queuePhysicsUpdate();
+    @NotThreadSafe abstract void queuePhysicsUpdate();
 
     /**
      * Called by the physics worker to collect a scheduled update.
      */
-    @ThreadSafe
-    @Nullable
-    public PhysicsFrame<S> collectPhysicsFrame() {
+    @ThreadSafe @Nullable public PhysicsFrame<S> collectPhysicsFrame() {
         synchronized (scheduledLock) {
             if (physicsUpdateInFlight) {
                 return null;
@@ -112,21 +84,15 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
     /**
      * Called by the physics worker when a physics update has completed.
      */
-    @ThreadSafe
-    public void submitPhysicsFrame(PhysicsFrame<S> nextState) {
+    @ThreadSafe public void submitPhysicsFrame(PhysicsFrame<S> nextState) {
         try {
             synchronized (physicsStateLock) {
                 S completedState = nextState.writeFrame();
                 S previousState = lastPhysicsState;
 
-                if (previousState == null
-                    || nextState.timeStamp() >= previousState.lastTime) {
+                if (previousState == null || nextState.timeStamp() >= previousState.timeStamp) {
 
-                    interpolator.submitPhysicsFrame(
-                            completedState,
-                            previousState,
-                            stateCreator
-                    );
+                    interpolator.submitPhysicsFrame(completedState, previousState, stateCreator);
 
                     lastPhysicsState = completedState;
                 } else {
@@ -140,53 +106,28 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
         }
     }
 
-    @Override
-    @NotThreadSafe
-    public S getRenderState(
-            Vec3 camPos, Vector3f down,
-            boolean worldCollision, MiapiModel.RenderContext context,
-            double currentTick, WorldPhysicsAccess physicsAccess) {
+    @Override @NotThreadSafe public S getRenderState(double timeStamp, Matrix4f projection, Vec3 cameraPos, Vector3f startWorldPos, Vector3f gravity, boolean worldCollision, @Nullable LivingEntity entity, WorldPhysicsAccess physicsAccess) {
         // Keep the creator up to date with the current render context.
-        stateCreator = createStateSupplier(camPos, context, down);
+        stateCreator = createStateSupplier(timeStamp, projection, cameraPos, startWorldPos, gravity);
 
         if (lastPhysicsState == null) {
-            initFrame(camPos, down, context, currentTick, model);
+            initFrame(timeStamp, projection, cameraPos, startWorldPos, gravity, model);
         }
 
         Vector3f start = new Vector3f();
-        double delta = currentTick - lastTick;
+        double delta = timeStamp - lastTick;
 
         if (delta > 0) {
-            PoseStack poseStack = new PoseStack();
-            poseStack.mulPose(context.matrices().last().pose());
-            if (schedulePhysicsFrame(
-                    currentTick,
-                    delta,
-                    start,
-                    camPos,
-                    down,
-                    context.entity(),
-                    poseStack,
-                    context.transformationMode()
-            )) {
-                lastTick = currentTick;
+            if (schedulePhysicsFrame(timeStamp, delta, start, cameraPos, gravity, entity, projection)) {
+                lastTick = timeStamp;
                 queuePhysicsUpdate();
             }
         }
 
-        return interpolator.getRenderState(start, currentTick);
+        return interpolator.getRenderState(start, timeStamp);
     }
 
-    private boolean schedulePhysicsFrame(
-            double currentTick,
-            double delta,
-            Vector3f start,
-            Vec3 camPos,
-            Vector3f down,
-            @Nullable LivingEntity livingEntity,
-            PoseStack poseStack,
-            ItemDisplayContext context
-    ) {
+    private boolean schedulePhysicsFrame(double currentTick, double delta, Vector3f start, Vec3 camPos, Vector3f down, @Nullable LivingEntity livingEntity, Matrix4f projection) {
         synchronized (scheduledLock) {
             if (physicsUpdateInFlight) {
                 return false;
@@ -195,39 +136,18 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
 
             if (existing == null) {
                 S writableState = interpolator.getWriteableState(stateCreator);
-                scheduledPhysicsFrame = new PhysicsFrame<>(
-                        currentTick - delta,
-                        delta,
-                        start,
-                        camPos,
-                        new Vector3f(down),
-                        livingEntity,
-                        poseStack,
-                        context,
-                        lastPhysicsState,
-                        writableState);
+                scheduledPhysicsFrame = new PhysicsFrame<>(currentTick - delta, delta, start, camPos, new Vector3f(down), livingEntity, projection, lastPhysicsState, writableState);
                 return true;
             } else {
                 // Merge the update into the existing scheduled frame.
                 // Its writable state is still owned by the scheduled frame.
-                scheduledPhysicsFrame = new PhysicsFrame<>(
-                        existing.beforeTimeStamp(),
-                        existing.delta() + delta,
-                        start,
-                        camPos,
-                        new Vector3f(down),
-                        livingEntity,
-                        poseStack,
-                        context,
-                        existing.lastFrame(),
-                        existing.writeFrame());
+                scheduledPhysicsFrame = new PhysicsFrame<>(existing.beforeTimeStamp(), existing.delta() + delta, start, camPos, new Vector3f(down), livingEntity, projection, existing.lastFrame(), existing.writeFrame());
                 return true;
             }
         }
     }
 
-    @NotThreadSafe
-    protected boolean isNotInitialized() {
+    @NotThreadSafe protected boolean isNotInitialized() {
         return lastPhysicsState == null;
     }
 
@@ -237,18 +157,9 @@ public abstract class AsyncPhysicsProcessor<S extends SimulationState<S>> implem
      * state is a writable copy of the last completed physics state.
      * The worker updates this state in place.
      */
-    public record PhysicsFrame<S>(
-            double beforeTimeStamp,
-            double delta,
-            Vector3f handPos,
-            Vec3 cameraPos,
-            Vector3f gravity,
-            @Nullable LivingEntity entity,
-            PoseStack pose,
-            ItemDisplayContext context,
-            S lastFrame,
-            S writeFrame
-    ) {
+    public record PhysicsFrame<S>(double beforeTimeStamp, double delta, Vector3f handPos, Vec3 cameraPos,
+                                  Vector3f gravity, @Nullable LivingEntity entity, Matrix4f pose, S lastFrame,
+                                  S writeFrame) {
         public double timeStamp() {
             return beforeTimeStamp + delta;
         }

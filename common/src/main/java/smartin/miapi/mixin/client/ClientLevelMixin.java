@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
+import smartin.miapi.client.model.module.dynamic.WorldPhysicsAccess;
 
 @Mixin(ClientPacketListener.class)
 public abstract class ClientLevelMixin {

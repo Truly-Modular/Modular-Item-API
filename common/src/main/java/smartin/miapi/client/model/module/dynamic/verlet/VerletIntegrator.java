@@ -3,12 +3,12 @@ package smartin.miapi.client.model.module.dynamic.verlet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import smartin.miapi.client.model.module.dynamic.thread.WorldPhysicsAccess;
+import smartin.miapi.client.model.module.dynamic.WorldPhysicsAccess;
 
 import java.util.List;
 
-import static smartin.miapi.client.model.module.dynamic.ChainCollisionUtil.collideNodeWithEntities;
-import static smartin.miapi.client.model.module.dynamic.ChainCollisionUtil.collideNodeWithWorld;
+import static smartin.miapi.client.model.module.dynamic.chain.ChainCollisionUtil.collideNodeWithEntities;
+import static smartin.miapi.client.model.module.dynamic.chain.ChainCollisionUtil.collideNodeWithWorld;
 
 public class VerletIntegrator {
 

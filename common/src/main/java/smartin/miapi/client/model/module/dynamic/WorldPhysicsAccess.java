@@ -1,4 +1,4 @@
-package smartin.miapi.client.model.module.dynamic.thread;
+package smartin.miapi.client.model.module.dynamic;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;

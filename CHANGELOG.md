@@ -11,3 +11,4 @@
 - fixed passive potions not loading correctly
 - fixed offensive potion attacker/defender order
 - fixed crash in skin menu after texture pack reload
+- fix allowing duplicate tags from different sources

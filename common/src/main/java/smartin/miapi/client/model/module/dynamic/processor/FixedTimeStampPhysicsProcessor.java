@@ -2,6 +2,7 @@ package smartin.miapi.client.model.module.dynamic.processor;
 
 import smartin.miapi.Miapi;
 import smartin.miapi.client.model.module.dynamic.SimulationState;
+import smartin.miapi.client.model.module.dynamic.WorldPhysicsAccess;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -46,12 +47,12 @@ public class FixedTimeStampPhysicsProcessor<S extends SimulationState<S>> extend
         lastUsedTimeNanos = System.nanoTime();
 
         frame.writeFrame().copy(frame.lastFrame(), frame.writeFrame());
-        frame.writeFrame().cameraPose = frame.cameraPos();
-        frame.writeFrame().pose = frame.pose();
-        model.updatePhysics(frame.writeFrame(), frame.entity(), frame.delta(), frame.pose(), frame.gravity(), frame.context());
+        frame.writeFrame().cameraPos = frame.cameraPos();
+        frame.writeFrame().projection = frame.pose();
+        model.updatePhysics(frame.writeFrame(), frame.cameraPos(), frame.handPos(), frame.gravity(), false, WorldPhysicsAccess.CLIENT_WORLD, frame.timeStamp());
         S completedState = frame.writeFrame();
         Miapi.LOGGER.info("physics update with delta " + frame.delta());
-        submitPhysicsFrame(new PhysicsFrame<>(frame.beforeTimeStamp() + frame.delta(), frame.delta(), frame.handPos(), frame.cameraPos(), frame.gravity(), frame.entity(), frame.pose(), frame.context(), frame.lastFrame(), completedState));
+        submitPhysicsFrame(new PhysicsFrame<>(frame.beforeTimeStamp() + frame.delta(), frame.delta(), frame.handPos(), frame.cameraPos(), frame.gravity(), frame.entity(), frame.pose(), frame.lastFrame(), completedState));
     }
 
     @Override void queuePhysicsUpdate() {
