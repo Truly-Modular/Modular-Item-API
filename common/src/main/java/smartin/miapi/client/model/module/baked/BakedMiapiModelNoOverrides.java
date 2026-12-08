@@ -48,9 +48,10 @@ public class BakedMiapiModelNoOverrides implements MiapiModel {
     final Matrix4f modelMatrix;
     final List<Pair<TextureAtlasSprite, List<BakedQuad>>> model;
     final int randomColor = FastColor.ARGB32.color(180, (int) (Math.random() * 255), (int) (Math.random() * 255), (int) (Math.random() * 255));
+    ModuleInstance instance;
 
     public BakedMiapiModelNoOverrides(ModelHolder holder, ModuleInstance moduleInstance, ItemStack stack, ItemDisplayContext context) {
-        ModuleInstance instance = holder.colorProvider().adapt(moduleInstance);
+        instance = holder.colorProvider().adapt(moduleInstance);
         Color color = holder.colorProvider().getVertexColor().orElse(ColorProperty.getColor(stack, instance));
         this.colors = new float[]{color.redAsFloat(), color.greenAsFloat(), color.blueAsFloat()};
         int[] propertyLight = EmissivityProperty.getLightValues(instance);
@@ -113,7 +114,7 @@ public class BakedMiapiModelNoOverrides implements MiapiModel {
         if (debug && context.vertexConsumers() != null) {
             CollisionHelper.renderRedQuads(model, context.matrices().last().pose(), context.vertexConsumers(), randomColor);
         }
-        Optional<RayHit> hit = CollisionHelper.raycast(ray, model, context.matrices().last().pose());
+        Optional<RayHit> hit = CollisionHelper.raycast(ray, model, context.matrices().last().pose(), instance);
         context.matrices().popPose();
         return hit;
     }

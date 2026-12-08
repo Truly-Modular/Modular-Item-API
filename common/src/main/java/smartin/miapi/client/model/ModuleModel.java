@@ -93,7 +93,7 @@ public class ModuleModel {
             Optional<RayHit> rayHit = currentModuleModel.miapiModel().raycast(ray, context, debug);
             if (rayHit.isPresent()) {
                 if (closest == null || closest.hit.distance() > rayHit.get().distance()) {
-                    closest = new ModuleRayHit(instance, currentModuleModel.miapiModel(), rayHit.get());
+                    closest = new ModuleRayHit(rayHit.get().moduleInstance(), currentModuleModel.miapiModel(), rayHit.get());
                 }
             }
             context.matrices().popPose();
