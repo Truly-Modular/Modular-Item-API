@@ -20,7 +20,7 @@ public class VerletIntegrator {
     private static final int MAX_STEPS = 10;
 
     public static void runVerlet(WorldPhysicsAccess level, List<ChainUpdater> updaters, int minSteps, boolean initSolve, double delta, float damping, float rigidness, ChainSimulationState sim, Vector3f gravity, int passes, boolean ui, Vec3 camPos, Entity noCollide) {
-        double dt = Math.max(1e-4f, Math.min(delta, MAX_DT));
+        double dt = Math.max(1e-8f, Math.min(delta, MAX_DT));
         int steps = Math.min(MAX_STEPS, Math.max(1, Math.max(minSteps, (int) Math.ceil(dt / FIXED_DT))));
         float h = (float) dt / steps;
         float deltaPercent = 0.0f;

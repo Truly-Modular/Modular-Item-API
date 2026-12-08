@@ -209,25 +209,6 @@ public class ChainState extends SimulationState<ChainState> {
             out.gravity = a.gravity;
             out.entityCollide = a.entityCollide;
         }
-
-
-        if (first.linkTransforms == null || second.linkTransforms == null || first.linkTransforms.length != second.linkTransforms.length) {
-
-            copyLinkTransforms(first, target);
-            return;
-        }
-
-        if (target.linkTransforms == null || target.linkTransforms.length != first.linkTransforms.length) {
-
-            target.linkTransforms = new Matrix4f[first.linkTransforms.length];
-
-            for (int i = 0; i < target.linkTransforms.length; i++) {
-                target.linkTransforms[i] = new Matrix4f();
-            }
-        }
-
-        for (int i = 0; i < first.linkTransforms.length; i++) {
-            target.linkTransforms[i].set(first.linkTransforms[i]).lerp(second.linkTransforms[i], delta);
-        }
+        ChainMover.resolveTransforms(target.projection, target);
     }
 }

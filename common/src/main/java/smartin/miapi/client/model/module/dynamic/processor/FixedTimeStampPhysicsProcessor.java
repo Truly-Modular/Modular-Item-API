@@ -14,8 +14,8 @@ public class FixedTimeStampPhysicsProcessor<S extends SimulationState<S>> extend
     private volatile long lastUsedTimeNanos;
     private final AtomicReference<ScheduledExecutorService> executor = new AtomicReference<>();
 
-    public FixedTimeStampPhysicsProcessor(long timesPerSecond) {
-        super(new Interpolator.UseLast<>());
+    public FixedTimeStampPhysicsProcessor(long timesPerSecond,Interpolator<S> interpolator) {
+        super(interpolator);
 
         if (timesPerSecond <= 0) {
             throw new IllegalArgumentException("timesPerSecond must be positive");

@@ -79,7 +79,8 @@ public abstract class DynamicModel<S extends SimulationState<S>> implements Miap
     public abstract S createState(double timeStamp, Matrix4f projection, Vec3 campos, Vector3f startWorldPos, Vector3f gravity);
 
     /**
-     * Physics update.
+     * Physics update, directly modify the last state.
+     * any caching/interpolation etc. is handled by other classes
      */
     public abstract void updatePhysics(S lastState, Vec3 camPos,
                                        Vector3f startPos, Vector3f gravity, boolean worldCollision,
@@ -93,8 +94,9 @@ public abstract class DynamicModel<S extends SimulationState<S>> implements Miap
     protected abstract Matrix4f computeEnd(S state, PoseStack poseStack);
 
     /**
-     * The actual render call.
-     * seperated from physics update to allow for async physics updates
+     * render the State s. do NOT modify any physics information of the state.
+     * visual information might be computed and saved in the state too.
+     * this information
      */
     protected abstract void renderDynamic(RenderContext context, Vector3f start, Matrix4f end, S state);
 
