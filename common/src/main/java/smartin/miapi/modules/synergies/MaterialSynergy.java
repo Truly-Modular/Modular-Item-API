@@ -16,6 +16,7 @@ import java.util.List;
 public class MaterialSynergy extends SynergyManager.Synergy implements Validator<MaterialSynergy> {
     public static final ResourceLocation TYPE = Miapi.id("material");
     private final ResourceLocation materialId;
+    private ResourceLocation path;
 
     public static final MapCodec<MaterialSynergy> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Miapi.ID_CODEC.fieldOf("material").forGetter(synergy -> synergy.materialId),
@@ -39,8 +40,10 @@ public class MaterialSynergy extends SynergyManager.Synergy implements Validator
     }
 
     @Override
-    public void register() {
+    public void register(ResourceLocation path) {
+        this.path = path;
         SynergyManager.materialSynergies.computeIfAbsent(materialId, k -> new ArrayList<>()).add(this);
+        super.register(path);
     }
 
     @Override

@@ -93,6 +93,9 @@ public class PropertyRegistry {
         RegistryInventory.registerMiapi(RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY, GlintProperty.KEY, new GlintProperty());
         RegistryInventory.registerMiapi(RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY, FakeItemTagProperty.KEY, new FakeItemTagProperty());
 
+        RegistryInventory.registerMiapi(RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY, CraftingEffectProperty.KEY, CraftingEffectProperty.property);
+
+
         // PROJECTILE
         RegistryInventory.registerMiapi(RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY, BowDrawTimeProperty.KEY, new BowDrawTimeProperty());
         RegistryInventory.registerMiapi(RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY, BowAccuracyProperty.KEY, new BowAccuracyProperty());

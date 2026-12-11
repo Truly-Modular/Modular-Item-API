@@ -47,7 +47,9 @@ public class MutableModuleInstance {
         MutableModuleInstance root = new MutableModuleInstance(record.moduleId(), record.getter());
 
         // copy data
-        root.data.putAll(record.data());
+        record.data().forEach((key, value) -> {
+           root.data.put(key, value.deepCopy());
+        });
 
         // recursively copy children
         for (var entry : record.children().entrySet()) {
@@ -153,9 +155,15 @@ public class MutableModuleInstance {
             childRecords.put(entry.getKey(), childInstance);
         }
 
+        Map<ResourceLocation, JsonElement> newData = new HashMap<>();
+
+        data.forEach((key, value) -> {
+            newData.put(key, value.deepCopy());
+        });
+
         return new ModuleInstance(
                 moduleId,
-                Map.copyOf(data),
+                newData,
                 childRecords,
                 getter
         );

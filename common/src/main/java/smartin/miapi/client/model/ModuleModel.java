@@ -27,9 +27,11 @@ public class ModuleModel {
     public final ModelWrapper[] currentModuleModels;
     public final ModuleModel[] subModuleModules;
     public final ModuleInstance instance;
+    public final String slotId;
 
-    public ModuleModel(ModuleInstance instance, ItemStack stack, String key, @Nullable ItemDisplayContext displayContext) {
+    public ModuleModel(ModuleInstance instance, ItemStack stack, String key, @Nullable ItemDisplayContext displayContext, String slotId) {
         this.instance = instance;
+        this.slotId = slotId;
         Transform transform = SlotProperty.getTransformStack(instance).get("item".equals(key) ? null : key).copy();
         staticSubModuleMatrix = Transform.toModelTransformation(transform).toMatrix();
         List<Pair<Matrix4f, MiapiModel>> modelList = new ArrayList<>();
@@ -47,12 +49,11 @@ public class ModuleModel {
         currentModuleModels = new ModelWrapper[modelList.size()];
         for (int i = 0; i < modelList.size(); i++) {
             Pair<Matrix4f, MiapiModel> pair = modelList.get(i);
-            currentModuleModels[i] =
-                    new ModelWrapper(pair.getFirst(), pair.getSecond());
+            currentModuleModels[i] = new ModelWrapper(pair.getFirst(), pair.getSecond());
         }
         List<ModuleModel> subModules = new ArrayList<>();
         instance.cache().getSubModules().forEach((id, module) -> {
-            subModules.add(new ModuleModel(module, stack, key, displayContext));
+            subModules.add(new ModuleModel(module, stack, key, displayContext, id));
         });
         subModuleModules = subModules.toArray(new ModuleModel[subModules.size()]);
     }
@@ -69,7 +70,7 @@ public class ModuleModel {
             Matrix4f submoduleMatrix = new Matrix4f();
             for (ModelWrapper currentModuleModel : currentModuleModels) {
                 if (currentModuleModel.miapiModel.hasAnimatedModuleMatrix()) {
-                    submoduleMatrix.mul(currentModuleModel.miapiModel.subModuleMatrix(context));
+                    submoduleMatrix.mul(currentModuleModel.miapiModel.collectiveSubModuleMatrix(context));
                 }
             }
             context.matrices().mulPose(submoduleMatrix);
@@ -103,7 +104,7 @@ public class ModuleModel {
             Matrix4f submoduleMatrix = new Matrix4f();
             for (ModelWrapper currentModuleModel : currentModuleModels) {
                 if (currentModuleModel.miapiModel.hasAnimatedModuleMatrix()) {
-                    submoduleMatrix.mul(currentModuleModel.miapiModel.subModuleMatrix(context));
+                    submoduleMatrix.mul(currentModuleModel.miapiModel.collectiveSubModuleMatrix(context));
                 }
             }
             context.matrices().mulPose(submoduleMatrix);
@@ -112,6 +113,11 @@ public class ModuleModel {
             for (ModuleModel model : subModuleModules) {
                 context.matrices().pushPose();
                 Optional<ModuleRayHit> rayHit = model.raycast(ray, context, debug, reportPos);
+                for (ModelWrapper currentModuleModel : currentModuleModels) {
+                    if (currentModuleModel.miapiModel.hasIndividualSubmoduleMatrix() && !simpleSubModules) {
+                        context.matrices().mulPose(currentModuleModel.miapiModel.individualSubModuleMatrix(model.slotId, context));
+                    }
+                }
                 if (rayHit.isPresent()) {
                     if (closest == null || closest.hit.distance() > rayHit.get().hit().distance()) {
                         closest = rayHit.get();

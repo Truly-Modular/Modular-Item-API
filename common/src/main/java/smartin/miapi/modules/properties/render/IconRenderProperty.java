@@ -53,7 +53,7 @@ public class IconRenderProperty extends CodecProperty<String> {
                 }
             }
             String type = IconRenderProperty.property.getData(m.owner()).orElse("item");
-            ModuleModel model = new ModuleModel(m.owner(), ItemStack.EMPTY, type, ItemDisplayContext.GUI);
+            ModuleModel model = new ModuleModel(m.owner(), ItemStack.EMPTY, type, ItemDisplayContext.GUI, null);
             model.renderSubmodules = false;
             return new RenderContext(matrix4f, type, model);
         });
@@ -67,13 +67,13 @@ public class IconRenderProperty extends CodecProperty<String> {
                            LivingEntity entity,
                            int light,
                            int overlay) {
-        RenderContext model = stack.cache().getFromCache(CACHE_KEY, () -> new RenderContext(new Matrix4f(), "item", new ModuleModel(stack, ItemStack.EMPTY, "item", ItemDisplayContext.GUI)));
+        RenderContext model = stack.cache().getFromCache(CACHE_KEY, () -> new RenderContext(new Matrix4f(), "item", new ModuleModel(stack, ItemStack.EMPTY, "item", ItemDisplayContext.GUI, null)));
         matrices.mulPose(model.matrix4f());
-        model.model().render(new MiapiModel.RenderContext(model.type(), matrices, ItemStack.EMPTY, ItemDisplayContext.GUI, tickDelta, vertexConsumers, entity,false, light, overlay));
+        model.model().render(new MiapiModel.RenderContext(model.type(), matrices, ItemStack.EMPTY, ItemDisplayContext.GUI, tickDelta, vertexConsumers, entity, false, light, overlay));
     }
 
     public RenderContext getContext(ModuleInstance moduleInstance) {
-        ModuleModel model = new ModuleModel(moduleInstance, ItemStack.EMPTY, "item", ItemDisplayContext.GUI);
+        ModuleModel model = new ModuleModel(moduleInstance, ItemStack.EMPTY, "item", ItemDisplayContext.GUI,null);
         model.renderSubmodules = false;
         return new RenderContext(new Matrix4f(), "item", model);
     }

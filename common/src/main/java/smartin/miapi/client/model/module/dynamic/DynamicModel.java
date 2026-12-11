@@ -105,7 +105,7 @@ public abstract class DynamicModel<S extends SimulationState<S>> implements Miap
     }
 
     /*
-    @Override public Matrix4f subModuleMatrix(RenderContext context) {
+    @Override public Matrix4f individualSubModuleMatrix(RenderContext context) {
         S state = getState(context);
         //TODO:different submodule way to attach different subModuleMatrices to different submodules.
         return computeEnd(state, context.matrices());

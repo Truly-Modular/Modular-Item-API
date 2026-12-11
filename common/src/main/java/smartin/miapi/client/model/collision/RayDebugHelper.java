@@ -1,5 +1,7 @@
+
 package smartin.miapi.client.model.collision;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -9,53 +11,110 @@ import org.joml.Vector3f;
 public final class RayDebugHelper {
 
     private static final float EPSILON = 1.0E-6F;
+
     private static final float ARROW_SIZE = 0.08F;
     private static final float TARGET_ARROW_SIZE = 0.25F;
 
-    private static final float MIN_TARGET_ARROW_LENGTH = 8.00F;
-    private static final float MAX_TARGET_ARROW_LENGTH = 1000.00F;
+    private static final float MIN_TARGET_ARROW_LENGTH = 8.0F;
+    private static final float MAX_TARGET_ARROW_LENGTH = 1000.0F;
+    // Half the square's side length, in model-local units.
+    private static final float MIDPOINT_SQUARE_HALF_SIZE = 96.0F;
+
+    private static final float DEFAULT_LINE_WIDTH = 2.0F;
 
     private RayDebugHelper() {
     }
 
+    /**
+     * Renders a debug ray in model-local coordinates.
+     *
+     * The current PoseStack transformation is applied once
+     * when the vertices are submitted.
+     */
     public static void renderDebugRay(
             Ray ray,
             PoseStack matrices,
             MultiBufferSource buffers,
             float length
     ) {
-        if (ray == null || buffers == null || length <= 0.0F) {
+        renderDebugRay(
+                ray,
+                matrices,
+                buffers,
+                length,
+                DEFAULT_LINE_WIDTH
+        );
+    }
+
+    /**
+     * @param ray             Ray in model-local coordinates.
+     * @param matrices        Current model PoseStack.
+     * @param buffers         Vertex buffer source.
+     * @param length          Ray length in local units.
+     * @param lineWidthPixels Screen-space line width in pixels.
+     */
+    public static void renderDebugRay(
+            Ray ray,
+            PoseStack matrices,
+            MultiBufferSource buffers,
+            float length,
+            float lineWidthPixels
+    ) {
+        if (ray == null
+            || matrices == null
+            || buffers == null
+            || !Float.isFinite(length)
+            || !Float.isFinite(lineWidthPixels)
+            || length <= 0.0F
+            || lineWidthPixels <= 0.0F) {
             return;
         }
 
-        PoseStack.Pose pose = matrices.last();
-
-        // The ray is already in local space.
+        // The ray is already in model-local space.
         Vector3f start = new Vector3f(ray.origin());
         Vector3f end = new Vector3f(ray.at(length));
 
-        float rayLength = new Vector3f(end).sub(start).length();
+        float rayLength = new Vector3f(end)
+                .sub(start)
+                .length();
 
         if (rayLength < EPSILON) {
             return;
         }
 
+        // RenderType.lines() uses Minecraft's screen-space line shader.
+        // This width is read when the buffered RenderType is flushed.
+        RenderSystem.lineWidth(lineWidthPixels);
+
+        PoseStack.Pose pose = matrices.last();
+
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
 
-        // Original ray: red.
+        // Large yellow square, perpendicular to the ray, at its midpoint.
+        drawRayMidpointSquare(
+                lines,
+                pose,
+                start,
+                end,
+                MIDPOINT_SQUARE_HALF_SIZE
+        );
+
+        // Red: original ray.
         drawArrow(
                 lines, pose, start, end,
                 255, 0, 0,
                 ARROW_SIZE
         );
 
-        // Set the auxiliary arrow length.
         float targetArrowLength = Math.min(
-                Math.max(rayLength * 0.25F, MIN_TARGET_ARROW_LENGTH),
+                Math.max(
+                        rayLength * 0.25F,
+                        MIN_TARGET_ARROW_LENGTH
+                ),
                 MAX_TARGET_ARROW_LENGTH
         );
 
-        // Blue arrow: from above, pointing down at the target.
+        // Blue: from above, pointing down.
         Vector3f topStart = new Vector3f(end)
                 .add(0.0F, targetArrowLength, 0.0F);
 
@@ -65,7 +124,7 @@ public final class RayDebugHelper {
                 TARGET_ARROW_SIZE
         );
 
-        // Green arrow: from the right, pointing left at the target.
+        // Green: from the right, pointing left.
         Vector3f rightStart = new Vector3f(end)
                 .add(targetArrowLength, 0.0F, 0.0F);
 
@@ -74,6 +133,76 @@ public final class RayDebugHelper {
                 0, 255, 0,
                 TARGET_ARROW_SIZE
         );
+    }
+
+    private static void drawRayMidpointSquare(
+            VertexConsumer lines,
+            PoseStack.Pose pose,
+            Vector3f start,
+            Vector3f end,
+            float halfSize
+    ) {
+        Vector3f direction = new Vector3f(end).sub(start);
+
+        if (direction.lengthSquared() < EPSILON * EPSILON) {
+            return;
+        }
+
+        direction.normalize();
+
+        // Calculate two perpendicular axes.
+        // These define the square's plane.
+        Vector3f reference = Math.abs(direction.y) < 0.9F
+                ? new Vector3f(0.0F, 1.0F, 0.0F)
+                : new Vector3f(1.0F, 0.0F, 0.0F);
+
+        Vector3f right = new Vector3f(direction)
+                .cross(reference)
+                .normalize();
+
+        Vector3f up = new Vector3f(right)
+                .cross(direction)
+                .normalize();
+
+        // Center of the ray.
+        Vector3f center = new Vector3f(start)
+                .add(end)
+                .mul(0.5F);
+
+        Vector3f rightOffset = new Vector3f(right).mul(halfSize);
+        Vector3f upOffset = new Vector3f(up).mul(halfSize);
+
+        // Four corners.
+        Vector3f p0 = new Vector3f(center)
+                .sub(rightOffset)
+                .sub(upOffset);
+
+        Vector3f p1 = new Vector3f(center)
+                .add(rightOffset)
+                .sub(upOffset);
+
+        Vector3f p2 = new Vector3f(center)
+                .add(rightOffset)
+                .add(upOffset);
+
+        Vector3f p3 = new Vector3f(center)
+                .sub(rightOffset)
+                .add(upOffset);
+
+        // Bright yellow outline.
+        int r = 255;
+        int g = 255;
+        int b = 0;
+
+        // Square outline.
+        drawDebugLine(lines, pose, p0, p1, r, g, b);
+        drawDebugLine(lines, pose, p1, p2, r, g, b);
+        drawDebugLine(lines, pose, p2, p3, r, g, b);
+        drawDebugLine(lines, pose, p3, p0, r, g, b);
+
+        // Diagonal cross.
+        drawDebugLine(lines, pose, p0, p2, r, g, b);
+        drawDebugLine(lines, pose, p1, p3, r, g, b);
     }
 
     private static void drawArrow(
@@ -86,7 +215,9 @@ public final class RayDebugHelper {
             int blue,
             float headSize
     ) {
-        Vector3f direction = new Vector3f(end).sub(start);
+        Vector3f direction = new Vector3f(end)
+                .sub(start);
+
         float arrowLength = direction.length();
 
         if (arrowLength < EPSILON) {
@@ -95,15 +226,15 @@ public final class RayDebugHelper {
 
         direction.div(arrowLength);
 
-        // Draw the arrow shaft.
+        // Arrow shaft.
         drawDebugLine(
                 lines, pose, start, end,
                 red, green, blue
         );
 
-        // Calculate the arrowhead.
         float headLength = arrowLength * headSize;
 
+        // Calculate arrowhead perpendicular.
         Vector3f side = new Vector3f(direction)
                 .cross(0.0F, 1.0F, 0.0F);
 
@@ -139,36 +270,66 @@ public final class RayDebugHelper {
             int green,
             int blue
     ) {
-        Vector3f direction = new Vector3f(end).sub(start);
+        Vector3f direction = new Vector3f(end)
+                .sub(start);
 
-        if (direction.lengthSquared() < EPSILON) {
+        if (direction.lengthSquared() < EPSILON * EPSILON) {
+            return;
+        }
+
+        /*
+         * Transform the direction using the same matrix as the positions.
+         *
+         * Do NOT use the normal matrix here.
+         * The shader needs a direction vector, not a surface normal.
+         */
+        pose.pose().transformDirection(direction);
+
+        if (direction.lengthSquared() < EPSILON * EPSILON) {
             return;
         }
 
         direction.normalize();
 
-        Vector3f normal = new Vector3f(direction)
-                .cross(0.0F, 1.0F, 0.0F);
+        /*
+         * Positions are supplied in local space.
+         * addVertex applies pose.pose() exactly once.
+         *
+         * Direction is already transformed, so setNormal()
+         * must receive it directly, without another transformation.
+         */
 
-        if (normal.lengthSquared() < EPSILON) {
-            normal.set(direction)
-                    .cross(1.0F, 0.0F, 0.0F);
-        }
+        addLineVertex(
+                lines, pose, start, direction,
+                red, green, blue
+        );
 
-        normal.normalize();
+        addLineVertex(
+                lines, pose, end, direction,
+                red, green, blue
+        );
+    }
 
+    private static void addLineVertex(
+            VertexConsumer lines,
+            PoseStack.Pose pose,
+            Vector3f position,
+            Vector3f direction,
+            int red,
+            int green,
+            int blue
+    ) {
         lines.addVertex(
                         pose.pose(),
-                        start.x, start.y, start.z
+                        position.x,
+                        position.y,
+                        position.z
                 )
                 .setColor(red, green, blue, 255)
-                .setNormal(pose, normal.x, normal.y, normal.z);
-
-        lines.addVertex(
-                        pose.pose(),
-                        end.x, end.y, end.z
-                )
-                .setColor(red, green, blue, 255)
-                .setNormal(pose, normal.x, normal.y, normal.z);
+                .setNormal(
+                        direction.x,
+                        direction.y,
+                        direction.z
+                );
     }
 }

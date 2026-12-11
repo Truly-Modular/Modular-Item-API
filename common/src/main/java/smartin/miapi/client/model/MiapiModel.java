@@ -25,14 +25,36 @@ public interface MiapiModel {
 
     void render(RenderContext context);
 
-    //maybe allow different ones depending on submodule?
-    //that prob. got lost when moving to RenderContext system
-    default Matrix4f subModuleMatrix(RenderContext context) {
+    /**
+     * return true if {@link MiapiModel#collectiveSubModuleMatrix(RenderContext)} is animated,
+     * if false it will be called once an saved, if true will be called per render
+     */
+    default boolean hasAnimatedModuleMatrix() {
+        return false;
+    }
+
+    /**
+     * moves all submodules.
+     * for dynamic per render animation set {@link MiapiModel#hasAnimatedModuleMatrix()} to true
+     */
+    default Matrix4f collectiveSubModuleMatrix(RenderContext context) {
         return new Matrix4f();
     }
 
-    default boolean hasAnimatedModuleMatrix() {
+    /**
+     * return true if {@link MiapiModel#individualSubModuleMatrix(String, RenderContext)} should be called.
+     * otherwise the call is skipped.
+     */
+    default boolean hasIndividualSubmoduleMatrix() {
         return false;
+    }
+
+    /**
+     * use with care! called per frame per submodule
+     * @param slotId is null when module is root module
+     */
+    default Matrix4f individualSubModuleMatrix(@Nullable String slotId, RenderContext context) {
+        return new Matrix4f();
     }
 
     record RenderContext(@Nullable String modelType,
@@ -94,15 +116,15 @@ public interface MiapiModel {
 
         @Override
         public int hashCode() {
-            int result = Objects.hashCode(modelType);
-            result = 31 * result + System.identityHashCode(stack);
-            result = 31 * result + transformationMode.hashCode();
-            result = 31 * result + System.identityHashCode(entity);
-            return result;
+            return 7 * Objects.hashCode(modelType)
+                   + 31 * System.identityHashCode(stack)
+                   + 17 * transformationMode.hashCode()
+                   + 13 * System.identityHashCode(entity);
         }
     }
 
     default Optional<RayHit> raycast(Ray ray, RenderContext context, boolean debug) {
         return Optional.empty();
     }
+
 }

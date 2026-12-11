@@ -88,7 +88,7 @@ public class MiapiItemModel implements MiapiModel {
         Minecraft.getInstance().getProfiler().push("root-logic-model-transformers");
         String modelType = modelTypeRaw == null ? "item" : modelTypeRaw;
         CacheData data = localCache.computeIfAbsent(new CacheKey(modelType, mode), (k -> new CacheData(
-                new ModuleModel(ItemModule.getModules(stack), stack, k.key, k.context),
+                new ModuleModel(ItemModule.getModules(stack), stack, k.key, k.context, null),
                 getTransfomers(stack, k.context, k.key))));
         matrices.pushPose();
         for (ModelTransformer transformer : data.transformers) {
@@ -209,7 +209,7 @@ public class MiapiItemModel implements MiapiModel {
         String modelType = modelTypeRaw == null ? "item" : modelTypeRaw;
         CacheData data = localCache.computeIfAbsent(
                 new CacheKey(modelType, mode), k ->
-                        new CacheData(new ModuleModel(ItemModule.getModules(stack), stack, k.key, k.context), getTransfomers(stack, k.context, k.key)));
+                        new CacheData(new ModuleModel(ItemModule.getModules(stack), stack, k.key, k.context, null), getTransfomers(stack, k.context, k.key)));
         PoseStack matrices = new PoseStack();
         matrices.last().pose().set(modelToRaySpace);
         matrices.translate(-0.5F, -0.5F, -0.5F);
@@ -252,7 +252,7 @@ public class MiapiItemModel implements MiapiModel {
     private void rayCastLocalSpace(CacheData data, RenderContext context) {
         if (debugRayCast) {
             Ray objectSpaceRay = currentRay.transform(context.objectSpace());
-            RayDebugHelper.renderDebugRay(objectSpaceRay, context.matrices(), context.vertexConsumers(), 1600.0f);
+            RayDebugHelper.renderDebugRay(objectSpaceRay, context.matrices(), context.vertexConsumers(), 1600.0f, 10);
         }
         Optional<ModuleModel.ModuleRayHit> currentHit = data.model.raycast(currentRay, context, debugRayCast, pos -> modulePos.add(pos));
         if (currentHit.isPresent()) {

@@ -1,6 +1,9 @@
 package smartin.miapi.modules;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
@@ -15,6 +18,7 @@ import smartin.miapi.item.modular.StatResolver;
 import smartin.miapi.modules.properties.util.ComponentApplyProperty;
 import smartin.miapi.modules.properties.util.ModuleProperty;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -207,14 +211,17 @@ public record ModuleInstance(
         if (!(obj instanceof ModuleInstance other)) return false;
 
         if (!this.moduleId.equals(other.moduleId)) return false;
-        if (!this.data.equals(other.data)) return false;
 
-        if (this.children.size() != other.children.size()) return false;
+        if (!deepEquals(this.data, other.data)) return false;
+
 
         if (!Objects.equals(this.cache().getParentSlotId(),
                 other.cache().getParentSlotId())) {
             return false;
         }
+
+
+        if (this.children.size() != other.children.size()) return false;
 
         for (var entry : this.children.entrySet()) {
             ModuleInstance otherChild = other.children.get(entry.getKey());
@@ -222,6 +229,85 @@ public record ModuleInstance(
             if (!entry.getValue().equals(otherChild)) return false;
         }
         return true;
+    }
+
+    public static boolean deepEquals(Map<ResourceLocation, JsonElement> a, Map<ResourceLocation, JsonElement> b) {
+        if (a == b) return true;
+        if (a == null || b == null || a.size() != b.size()) return false;
+
+        for (var entry : a.entrySet()) {
+            ResourceLocation key = entry.getKey();
+
+            if (!b.containsKey(key)) return false;
+
+            if (!jsonEquals(entry.getValue(), b.get(key))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean jsonEquals(JsonElement a, JsonElement b) {
+        if (a == b) return true;
+        if (a == null || b == null) return false;
+
+        if (a.isJsonNull() || b.isJsonNull()) {
+            return a.isJsonNull() && b.isJsonNull();
+        }
+
+        if (a.isJsonPrimitive() && b.isJsonPrimitive()) {
+            JsonPrimitive pa = a.getAsJsonPrimitive();
+            JsonPrimitive pb = b.getAsJsonPrimitive();
+
+            if (pa.isNumber() && pb.isNumber()) {
+                return new BigDecimal(pa.getAsString()).compareTo(new BigDecimal(pb.getAsString())) == 0;
+            }
+
+            if (pa.isBoolean() && pb.isBoolean()) {
+                return pa.getAsBoolean() == pb.getAsBoolean();
+            }
+
+            if (pa.isString() && pb.isString()) {
+                return pa.getAsString().equals(pb.getAsString());
+            }
+
+            return false;
+        }
+
+        if (a.isJsonArray() && b.isJsonArray()) {
+            JsonArray aa = a.getAsJsonArray();
+            JsonArray ab = b.getAsJsonArray();
+
+            if (aa.size() != ab.size()) return false;
+
+            for (int i = 0; i < aa.size(); i++) {
+                if (!jsonEquals(aa.get(i), ab.get(i))) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        if (a.isJsonObject() && b.isJsonObject()) {
+            JsonObject oa = a.getAsJsonObject();
+            JsonObject ob = b.getAsJsonObject();
+
+            if (oa.size() != ob.size()) return false;
+
+            for (Map.Entry<String, JsonElement> entry : oa.entrySet()) {
+                String key = entry.getKey();
+
+                if (!ob.has(key) || !jsonEquals(entry.getValue(), ob.get(key))) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     @Override

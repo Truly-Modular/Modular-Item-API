@@ -72,6 +72,8 @@ public class PropertyHolder {
             Codec.list(PROPERTY_CODEC).optionalFieldOf("remove", new ArrayList<>()).forGetter(PropertyHolder::getRemove)
     ).apply(instance, PropertyHolder::new));
 
+    public static final Codec<PropertyHolder> CODEC = MAP_CODEC.codec();
+
     private final Map<ModuleProperty<?>, Object> replace;
     private final Map<ModuleProperty<?>, Object> merge;
     private final List<ModuleProperty<?>> remove;

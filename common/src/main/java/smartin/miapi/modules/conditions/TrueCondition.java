@@ -23,7 +23,8 @@ public class TrueCondition implements ModuleCondition {
 
         @Override
         public <T> DataResult<T> encode(TrueCondition input, DynamicOps<T> ops, T prefix) {
-            return DataResult.error(() -> "encoding condition is not fully supported");
+            return DataResult.success(prefix);
+            //return DataResult.error(() -> "encoding condition is not fully supported");
         }
     };
 

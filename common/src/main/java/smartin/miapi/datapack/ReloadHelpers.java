@@ -94,7 +94,7 @@ public class ReloadHelpers {
                 .priority(2f)
                 .clear(SynergyManager::clear)
                 .codec(SynergyManager.SYNERGY_CODEC,
-                        (isClient, path, data, access) -> data.register())
+                        (isClient, path, data, access) -> data.register(path))
                 .register();
         ReloadHandlerBuilder
                 .builder("miapi/create_options")
