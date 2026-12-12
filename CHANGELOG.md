@@ -1,7 +1,13 @@
 ## v2.4.3 1.21)
+
+### Additions
+- added encoding for TrueCondition
+- added CraftingEffect
+
 ### Changes
 - lang file now takes priority over provided translation in materials
 - added support to set translations for generated materials
+- passive potion effect duration is now 11 + potion duration instead of fixed at 11
 
 ### Fixes
 - fixed editor not live applying
@@ -12,3 +18,4 @@
 - fixed offensive potion attacker/defender order
 - fixed crash in skin menu after texture pack reload
 - fix allowing duplicate tags from different sources
+- fixed arrow dispenser behaviour

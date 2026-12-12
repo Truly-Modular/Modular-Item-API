@@ -4,7 +4,8 @@
 Crafting Effects work by evaluating the condition during craft.
 then the ID is saved to the module data.
 if this data is set, the properties are applied.
-the properties work the same as in Synergies.
+the properties work the same as in Synergies with merge, replace and remove.
+
 
 example:
 ```json
