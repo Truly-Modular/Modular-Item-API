@@ -16,15 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 /**
  * The `BlockTagCondition` class represents a mining condition that allows mining only if the block at a specific position has a tag that matches any of the specified tags.
- * This condition provides a way to filter allowed based on their tags, ensuring that only allowed with the correct tags are affected by the mining shape.
+ * This condition provides a way to filter blocks based on their tags, ensuring that only blocks with the correct tags are affected by the mining shape.
  *
  * @header Block Tag Condition
  * @path /data_types/properties/mining/shape/condition/block_tag
  * @description_start
- * The `BlockTagCondition` implements the `MiningCondition` interface and is used to enforce that mining shapes only apply to allowed that have one of the specified tags.
- * It is useful for scenarios where you want to restrict the mining operation to allowed that are categorized under specific tags.
+ * The `BlockTagCondition` implements the `MiningCondition` interface and is used to enforce that mining shapes only apply to blocks that have one of the specified tags.
+ * It is useful for scenarios where you want to restrict the mining operation to blocks that are categorized under specific tags.
  * @description_end
- * @data block_tag: A list of block tags that are used to determine which allowed are eligible for mining. The mining operation will only apply to allowed with these tags.
+ * @data block_tag: A list of block tags that are used to determine which blocks are eligible for mining. The mining operation will only apply to blocks with these tags.
  *
  */
 

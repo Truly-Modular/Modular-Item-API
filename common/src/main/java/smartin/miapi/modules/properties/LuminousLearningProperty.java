@@ -17,12 +17,12 @@ import smartin.miapi.modules.properties.util.DoubleProperty;
 import java.util.Optional;
 
 /**
- * Increases Xp Drops from slain mods and broken allowed
+ * Increases Xp Drops from slain mods and broken blocks
  *
  * @header Luminous Learning Property
  * @path /data_types/properties/luminous_learning
- * @description_start The LuminousLearningProperty enhances the experience drops from both allowed and entities. When an item with this property
- * is used to break allowed or when a player slays a mob, the amount of XP dropped is increased based on the configured value.
+ * @description_start The LuminousLearningProperty enhances the experience drops from both blocks and entities. When an item with this property
+ * is used to break blocks or when a player slays a mob, the amount of XP dropped is increased based on the configured value.
  * @description_end
  * @data luminious_learning: the amount of XP increase.
  */

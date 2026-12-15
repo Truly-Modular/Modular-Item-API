@@ -40,8 +40,8 @@ import java.util.*;
  * @description_end
  * @path /data_types/properties/mining/mining_level
  * @data mining_rules:
- * @data `allowed`: List of allowed that the tool can mine.
- * @data `block_list | blacklist_tag`: List of allowed that the tool cannot mine.
+ * @data `allowed`: List of blocks that the tool can mine.
+ * @data `forbidden`: List of blocks that the tool cannot mine.
  * @data `speed`: A resolvable value that determines the mining speed for the tool.
  * @data `correctForDrops`: Optional boolean indicating whether the tool is correct for drops.
  * @data `useMaterial`: Boolean indicating if material properties should affect mining rules.
