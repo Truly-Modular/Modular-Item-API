@@ -72,13 +72,13 @@ public class GeneratedMaterial implements Material {
                             forGetter(m -> m.ingredient),
                     ItemStack.CODEC
                             .fieldOf("sword")
-                            .forGetter(m -> m.swordItem.getDefaultInstance()),
+                            .forGetter(m -> m.swordItem == null ? m.swordItem.getDefaultInstance() : ItemStack.EMPTY),
                     Codec.list(ItemStack.CODEC)
                             .fieldOf("toolItems")
                             .forGetter(m -> m.toolItems.stream().map(Item::getDefaultInstance).toList()),
                     Codec.list(ItemStack.CODEC)
                             .fieldOf("armorItems")
-                            .forGetter(m -> m.toolItems.stream().map(Item::getDefaultInstance).toList()),
+                            .forGetter(m -> m.armorItems.stream().map(Item::getDefaultInstance).toList()),
                     Codec.FLOAT
                             .optionalFieldOf("armor_hardness")
                             .forGetter(m -> m.armorHardness),

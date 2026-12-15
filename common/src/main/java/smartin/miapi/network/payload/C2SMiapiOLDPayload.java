@@ -29,7 +29,10 @@ public record C2SMiapiOLDPayload(CustomPayload payload) implements CustomPacketP
         CustomPayload payload = CustomPayload.decode(friendlyByteBuf);
         FriendlyByteBuf buf = Networking.createBuffer();
         buf.writeBytes(payload.data());
-        Networking.C2SPackets.get(payload.id()).accept(buf, getPlayer(payload.serverPlayer()));
+        ServerPlayer player = getPlayer(payload.serverPlayer());
+        if (player != null) {
+            Networking.C2SPackets.get(payload.id()).accept(buf, getPlayer(payload.serverPlayer()));
+        }
         return new C2SMiapiOLDPayload(payload);
     }
 

@@ -157,7 +157,7 @@ public class AttributeStatBuilder {
 
     public Stat<Double, AttributeStatData>[] register() {
         if (attribute == null || attribute.value() == null) {
-            Miapi.LOGGER.warn("could not register stat for attribute! " + id);
+            Miapi.LOGGER.warn("could not tick stat for attribute! " + id);
             return new Stat[]{};
         }
         Stat<Double, AttributeStatData> additive = create(

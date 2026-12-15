@@ -26,7 +26,7 @@ public class WaterDragProperty extends DoubleProperty {
         super(KEY);
         property = this;
         /*
-        MiapiProjectileEvents.MODULAR_PROJECTILE_DATA_TRACKER_INIT.register((projectile, nbtCompound) -> {
+        MiapiProjectileEvents.MODULAR_PROJECTILE_DATA_TRACKER_INIT.tick((projectile, nbtCompound) -> {
             float waterDrag = getValue(projectile.getPickupItem()).orElse(1.0).floatValue();
             nbtCompound.set(ItemProjectileEntity.WATER_DRAG, waterDrag);
             projectile.waterDrag = waterDrag;

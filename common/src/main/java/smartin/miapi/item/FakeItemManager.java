@@ -39,9 +39,11 @@ public class FakeItemManager {
     @Nullable
     public static ItemStack getLastInstance(Item item) {
         ItemStack itemStack = SHORT_CACHE.get().getOrDefault(item, LONG_CACHE.get(item));
+        /*
         if (itemStack != null) {
-            //Miapi.LOGGER.info("faking " + itemStack.getDisplayName().getString());
+            Miapi.LOGGER.info("faking " + itemStack.getDisplayName().getString());
         }
+         */
         return itemStack;
     }
 }

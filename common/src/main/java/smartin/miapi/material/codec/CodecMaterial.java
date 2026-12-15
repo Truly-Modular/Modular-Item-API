@@ -342,7 +342,7 @@ public class CodecMaterial implements Material {
         }
 
         if (material.dyePaletteJson.isPresent()) {
-            this.dyePaletteJson = material.paletteJson;
+            this.dyePaletteJson = material.dyePaletteJson;
             if (Platform.getEnv() == EnvType.CLIENT) {
                 this.dyeAblePalette = MaterialRenderControllers.creators.get(this.dyePaletteJson.get().getAsJsonObject().get("type").getAsString()).createPalette(this.dyePaletteJson.get(), this);
             }

@@ -18,7 +18,6 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 public class FileSystemViewer implements MiapiEditor {
     private final ImBoolean show = new ImBoolean(true);
@@ -29,9 +28,9 @@ public class FileSystemViewer implements MiapiEditor {
     private final ImString newFileName = new ImString(64);
     private final ImBoolean showNewFolderPopup = new ImBoolean(false);
     private final ImBoolean showNewFilePopup = new ImBoolean(false);
-    Consumer<File> changed;
+    BiConsumer<File,String> changed;
 
-    public FileSystemViewer(File rootDirectory, Consumer<File> changed) {
+    public FileSystemViewer(File rootDirectory,BiConsumer<File,String> changed) {
         this.rootDirectory = rootDirectory;
         updateFileList();
         this.changed = changed;
@@ -172,7 +171,7 @@ public class FileSystemViewer implements MiapiEditor {
         openJsonFile(file, relativePath, changed);
     }
 
-    public static void openJsonFile(File file, String relativePath, Consumer<File> onChange) {
+    public static void openJsonFile(File file, String relativePath, BiConsumer<File,String> onChange) {
         try {
             String content = Files.readString(file.toPath());
             String pathWithoutExt = relativePath.replace(".json", "").replace("\\", "/");
@@ -180,7 +179,7 @@ public class FileSystemViewer implements MiapiEditor {
             ResourceLocation resourceLocation = Miapi.id(pathWithoutExt);
 
             JsonEditor jsonEditor = new JsonEditor(content, (newContent) -> {
-                onChange.accept(file);
+                onChange.accept(file,newContent);
             }, file.toPath(), resourceLocation);
 
             if (file.getName().endsWith(".java")) {

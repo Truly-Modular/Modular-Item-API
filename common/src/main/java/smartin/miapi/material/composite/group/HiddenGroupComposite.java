@@ -38,13 +38,13 @@ public record HiddenGroupComposite(boolean clear, List<String> remove, List<Stri
                     })),
                     StatProvidersMap.Codec.STRING.listOf().fieldOf("to_add").forGetter((composite -> {
                         if (composite instanceof HiddenGroupComposite materialCopyComposite) {
-                            return materialCopyComposite.remove();
+                            return materialCopyComposite.toAdd();
                         }
                         return null;
                     })),
                     StatProvidersMap.Codec.STRING.listOf().fieldOf("to_remove").forGetter((composite -> {
                         if (composite instanceof HiddenGroupComposite materialCopyComposite) {
-                            return materialCopyComposite.toAdd();
+                            return materialCopyComposite.remove();
                         }
                         return null;
                     }))

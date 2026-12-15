@@ -19,7 +19,7 @@ public interface StatActorType {
     BiMap<String, StatActorType> REGISTERED = HashBiMap.create();
 
     /**
-     * Use this event to register your own StatActorTypes.
+     * Use this event to tick your own StatActorTypes.
      */
     PrioritizedEvent<ActorTypeCollectionEvent> EVENT = PrioritizedEvent.createLoop();
 

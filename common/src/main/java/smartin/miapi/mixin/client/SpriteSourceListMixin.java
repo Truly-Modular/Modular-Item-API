@@ -17,7 +17,7 @@ import java.util.List;
 @Mixin(SpriteSourceList.class)
 public class SpriteSourceListMixin {
     @Unique
-    private static ResourceLocation blockAtlas = ResourceLocation.fromNamespaceAndPath("minecraft", "blocks");
+    private static ResourceLocation blockAtlas = ResourceLocation.fromNamespaceAndPath("minecraft", "allowed");
 
 
     @ModifyReturnValue(

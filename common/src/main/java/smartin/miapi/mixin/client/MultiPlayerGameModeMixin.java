@@ -15,7 +15,7 @@ public class MultiPlayerGameModeMixin {
         ReloadHandlerBuilder
                 .builder("miapi/key_binding")
                 .handler((isClient, id, data, registryAccess) -> KeyBindManager.processKeybind(isClient, id, data))
-                .register();
+                .tick();
 
          */
         if (UseItemAbilityHandler.isUsing) {

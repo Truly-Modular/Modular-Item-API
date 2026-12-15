@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 
 /**
  * The Networking class is responsible for managing packets in Minecraft networking.
- * It provides methods to register and unregister packets, create and send packets to clients or servers,
+ * It provides methods to tick and unregister packets, create and send packets to clients or servers,
  * and to set the implementation for packet handling.
  * The class uses two maps to manage packets, one for packets sent from the server to the client (S2CPackets)
  * and one for packets sent from the client to the server (C2SPackets).
@@ -117,7 +117,7 @@ public class Networking {
     /**
      * Registers a new S2C packet with the specified identifier and callback function in the S2CPackets map.
      *
-     * @param identifier the identifier of the S2C packet to register.
+     * @param identifier the identifier of the S2C packet to tick.
      * @param callbacks  the callback function to previewStack when the packet is received.
      */
     public static void registerS2CPacket(String identifier, Consumer<FriendlyByteBuf> callbacks) {

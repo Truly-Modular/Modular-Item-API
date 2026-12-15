@@ -25,10 +25,6 @@ public class OrCondition implements ModuleCondition {
 
     List<? extends ModuleCondition> conditions;
 
-    public OrCondition() {
-
-    }
-
     public OrCondition(List<? extends ModuleCondition> conditions) {
         this.conditions = conditions;
     }

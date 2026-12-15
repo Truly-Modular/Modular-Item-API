@@ -85,8 +85,8 @@ public class ModernNetworking {
         NetworkManager.sendToServer(new C2SMiapiPayload(data1));
     }
 
-    public static <T> void sendToPlayer(ResourceLocation location, Player player, StreamCodec<RegistryFriendlyByteBuf, T> codec, T data) {
-        if (player instanceof ServerPlayer player1 && player1.connection == null) {
+    public static <T> void sendToPlayer(ResourceLocation location, ServerPlayer player, StreamCodec<RegistryFriendlyByteBuf, T> codec, T data) {
+        if (player.connection == null) {
             return;
         }
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Networking.createBuffer(), player.registryAccess());
@@ -96,7 +96,7 @@ public class ModernNetworking {
                 player.getUUID(),
                 buf.array());
         S2CMiapiPayload miapiOLDPayload = new S2CMiapiPayload(data1);
-        NetworkManager.sendToPlayer((ServerPlayer) player, miapiOLDPayload);
+        NetworkManager.sendToPlayer(player, miapiOLDPayload);
     }
 
     public record Receiver<T>(StreamCodec<RegistryFriendlyByteBuf, T> codec,
@@ -112,6 +112,7 @@ public class ModernNetworking {
         public ServerToClientManager(ResourceLocation id, Codec<T> codec, TriConsumer<T, Player, RegistryAccess> onReceive) {
             this(id, ByteBufCodecs.fromCodecWithRegistries(codec), onReceive);
         }
+
         public ServerToClientManager(ResourceLocation id, StreamCodec<RegistryFriendlyByteBuf, T> codec, TriConsumer<T, Player, RegistryAccess> onReceive) {
             this.id = id;
             this.codec = codec;

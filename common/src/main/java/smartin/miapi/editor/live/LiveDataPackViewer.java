@@ -7,6 +7,7 @@ import imgui.flag.ImGuiCond;
 import imgui.type.ImBoolean;
 import imgui.type.ImString;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import smartin.miapi.datapack.ReloadEvents;
 import smartin.miapi.editor.EditorLogger;
@@ -178,9 +179,7 @@ public class LiveDataPackViewer implements MiapiEditor {
                         if (!dataDir.exists()) {
                             dataDir.mkdirs();
                         }
-                        fileSystemViewer = new FileSystemViewer(dataDir, (file) -> {
-                            reload();
-                        });
+                        fileSystemViewer = new FileSystemViewer(dataDir, this::saveFile);
                         MiapiEditor.editors.add(fileSystemViewer);
                     }
                     ImGui.sameLine();
@@ -288,6 +287,23 @@ public class LiveDataPackViewer implements MiapiEditor {
         }
     }
 
+    private void saveFile(File file, String content) {
+        try {
+            File parent = file.getParentFile();
+            if (parent != null) {
+                parent.mkdirs();
+            }
+
+            java.nio.file.Files.writeString(
+                    file.toPath(),
+                    content,
+                    StandardCharsets.UTF_8
+            );
+        } catch (IOException e) {
+            EditorLogger.getLogger().error("Failed to save file: " + file, e);
+        }
+    }
+
     private void openInExplorer(File folder) {
         try {
             if (!folder.exists()) folder.mkdirs();
@@ -309,6 +325,8 @@ public class LiveDataPackViewer implements MiapiEditor {
     }
 
     public void reload() {
-        LiveDataPackManager.getInstance().checkAndValidateDatapacks(true);
+        Minecraft.getInstance().execute(() -> {
+            LiveDataPackManager.getInstance().checkAndValidateDatapacks(true);
+        });
     }
 }

@@ -316,7 +316,7 @@ public class BakedMiapiModel implements MiapiModel {
         if (debug && context.vertexConsumers() != null) {
             CollisionHelper.renderRedQuads(batches, context.matrices().last().pose(), context.vertexConsumers(), randomColor);
         }
-        Optional<RayHit> hit = CollisionHelper.raycast(ray, batches, context.matrices().last().pose());
+        Optional<RayHit> hit = CollisionHelper.raycast(ray, batches, context.matrices().last().pose(), instance);
         context.matrices().popPose();
         return hit;
     }

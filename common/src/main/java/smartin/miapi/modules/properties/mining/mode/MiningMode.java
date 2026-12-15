@@ -15,12 +15,12 @@ import java.util.List;
 /**
  * Mining Modes are supposed to control how sth is mined.
  * They control the actual mining Part
- * They are not meant to filter the mining blocks
- * {@link MiningModifier} is meant to filter blocks from the shape
+ * They are not meant to filter the mining allowed
+ * {@link MiningModifier} is meant to filter allowed from the shape
  * @header Mining Mode
  * @path /data_types/properties/mining/shape/mode
  * @description_start
- * A Mode controls the Mining directly, basically this is the way blocks are mined.
+ * A Mode controls the Mining directly, basically this is the way allowed are mined.
  * @description_end
  */
 public interface MiningMode extends InitializeAble<MiningMode> {

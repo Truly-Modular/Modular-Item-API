@@ -11,13 +11,14 @@ import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import smartin.miapi.mixin.client.SpriteContentsAccessor;
+import smartin.miapi.modules.ModuleInstance;
 
 import java.util.List;
 import java.util.Optional;
 
 public class CollisionHelper {
 
-    public static Optional<RayHit> raycast(Ray ray, List<Pair<TextureAtlasSprite, List<BakedQuad>>> batches, Matrix4f modelToRaySpace) {
+    public static Optional<RayHit> raycast(Ray ray, List<Pair<TextureAtlasSprite, List<BakedQuad>>> batches, Matrix4f modelToRaySpace, ModuleInstance moduleInstance) {
         if (Math.abs(modelToRaySpace.determinant()) < TriangleHitHelper.RAY_EPSILON) {return Optional.empty();}
         Matrix4f inverse = new Matrix4f(modelToRaySpace).invert();
         Ray localRay = ray.transform(inverse);
@@ -54,7 +55,7 @@ public class CollisionHelper {
                 if (distance < 0.0f) {continue;}
                 if (distance < closestDistance) {
                     closestDistance = distance;
-                    closestHit = new RayHit(distance, position, hitUv, quad, sprite);
+                    closestHit = new RayHit(distance, position, hitUv, quad, sprite, moduleInstance);
                 }
             }
         }

@@ -18,9 +18,11 @@ public class SmithingMenuMixin {
         if (VisualModularItem.isVisualModularItem(stack)) {
             SmithingMenu menu = (SmithingMenu) (Object) this;
             var smithing = ((SmithingScreenHandlerAccessor) menu).getMiapiSelectedRecipe();
-            if(smithing.value() instanceof MaterialSmithingRecipe){
-                menu.getSlot(1).getItem().setCount(0);
-                menu.getSlot(1).set(ItemStack.EMPTY);
+            if (smithing.value() instanceof MaterialSmithingRecipe) {
+                if (menu.getSlot(1) != null && menu.getSlot(1).getItem() != null) {
+                    menu.getSlot(1).getItem().setCount(0);
+                    menu.getSlot(1).set(ItemStack.EMPTY);
+                }
             }
         }
     }

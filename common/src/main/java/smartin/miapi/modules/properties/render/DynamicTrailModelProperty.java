@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import smartin.miapi.Miapi;
 import smartin.miapi.client.model.MiapiItemModel;
 import smartin.miapi.client.model.MiapiModel;
-import smartin.miapi.client.model.module.dynamic.trail.DynamicTrailModel;
+import smartin.miapi.client.model.module.dynamic.trail.TrailModel;
 import smartin.miapi.client.renderer.TrimRenderer;
 import smartin.miapi.item.modular.Transform;
 import smartin.miapi.modules.properties.render.colorproviders.ColorProvider;
@@ -50,7 +50,7 @@ public class DynamicTrailModelProperty
             getData(moduleInstance).ifPresent(list -> {
                 for (TrailData data : list) {
                     ColorProvider colorProvider = ColorProvider.getProvider(data.colorProvider, stack, moduleInstance, TrimRenderer.TrimMode.NONE);
-                    models.add(new DynamicTrailModel(
+                    models.add(new TrailModel(
                             data.maxPoints,
                             data.pointLifetime,
                             data.sampleInterval,

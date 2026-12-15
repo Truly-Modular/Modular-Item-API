@@ -26,6 +26,12 @@ import java.util.List;
 
 public final class UseItemAbilityHandler implements KeybindHandler {
     public static boolean isUsing = false;
+    /*
+    using a boolean for this state isnt good,
+    whileHeld(Minecraft mc, LocalPlayer player, MiapiBinding binding)
+    should always release it, the structure isnt safe and could lead to improper set states down the line.
+    a system with proper press order resolving might be a good idea
+     */
     public static final KeybindHandlerType<UseItemAbilityHandler> TYPE =
             KeybindHandlerTypes.register(new KeybindHandlerType<>() {
 

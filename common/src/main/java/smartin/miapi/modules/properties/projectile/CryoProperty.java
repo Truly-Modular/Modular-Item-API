@@ -28,7 +28,7 @@ public class CryoProperty extends DoubleProperty {
     public CryoProperty() {
         super(KEY);
         property = this;
-        /*PlayerEvent.ATTACK_ENTITY.register((player, level, target, hand, result) -> {
+        /*PlayerEvent.ATTACK_ENTITY.tick((player, level, target, hand, result) -> {
             double strength = getForItems(player.getHandItems());
             if (strength > 0 && target instanceof LivingEntity living) {
                 int potionStrength = (int) Math.ceil(strength / 3);

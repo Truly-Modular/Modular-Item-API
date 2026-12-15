@@ -1,9 +1,9 @@
 package smartin.miapi.modules;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import smartin.miapi.Miapi;
@@ -14,56 +14,59 @@ import smartin.miapi.modules.properties.util.ModuleProperty;
 import smartin.miapi.registries.RegistryInventory;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class PropertyHolder {
     public static final Codec<ModuleProperty<?>> PROPERTY_CODEC =
-            Miapi.ID_CODEC.xmap(
+            Miapi.ID_CODEC.flatXmap(
                     r -> {
-                        ModuleProperty<?> p = RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY.get(r);
-                        if (p == null) {
-                            throw new RuntimeException(new DecoderException("Could not find property for key: " + r));
+                        ModuleProperty<?> property = RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY.get(r);
+
+                        if (property == null) {
+                            return DataResult.error(() -> "Could not find property for key: " + r);
                         }
-                        return p;
+
+                        return DataResult.success(property);
                     },
                     property -> {
                         var key = RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY.findKey(property);
+
                         if (key == null) {
-                            throw new RuntimeException("Could not find registry key for property: " + property);
+                            return DataResult.error(() -> "Could not find registry key for property: " + property);
                         }
-                        return key;
+
+                        return DataResult.success(key);
                     }
             );
 
-    public static final Codec<Map<ModuleProperty<?>, Object>> PROPERTY_MAP_CODEC = Codec.dispatchedMap(
-            PROPERTY_CODEC,
-            a -> {
-                if (a == null) {
-                    throw new IllegalArgumentException("ModuleProperty codec (a) must not be null");
-                }
-                return StatResolver.Codecs.JSONELEMENT_CODEC.xmap(
-                        json -> {
-                            try {
+    public static final Codec<Map<ModuleProperty<?>, Object>> PROPERTY_MAP_CODEC =
+            Codec.dispatchedMap(
+                    PROPERTY_CODEC,
+                    property -> StatResolver.Codecs.JSONELEMENT_CODEC.flatXmap(
+                            json -> {
                                 if (json == null) {
-                                    throw new IllegalArgumentException("JSON element to decode is null");
+                                    return DataResult.error(() -> "JSON element to decode is null");
                                 }
-                                return a.decodeAndLoad(json);
-                            } catch (RuntimeException e) {
-                                throw new RuntimeException("Failed to decode and load JSON for property: " + a + " " + e.getMessage(), e);
-                            }
-                        },
-                        obj -> {
-                            try {
+
+                                try {
+                                    return DataResult.success(property.decodeAndLoad(json));
+                                } catch (RuntimeException e) {
+                                    return DataResult.error(() -> "Failed to decode and load JSON for property: " + property + ": " + e.getMessage());
+                                }
+                            },
+                            obj -> {
                                 if (obj == null) {
-                                    throw new IllegalArgumentException("Object to encode is null");
+                                    return DataResult.error(() -> "Object to encode is null");
                                 }
-                                return a.encodeCast(obj);
-                            } catch (RuntimeException e) {
-                                throw new RuntimeException("Failed to encode object for property: " + a, e);
+
+                                try {
+                                    return DataResult.success(property.encodeCast(obj));
+                                } catch (RuntimeException e) {
+                                    return DataResult.error(() -> "Failed to encode object for property: " + property + ": " + e.getMessage());
+                                }
                             }
-                        }
-                );
-            }
-    );
+                    )
+            );
 
 
     public static final MapCodec<PropertyHolder> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -72,9 +75,11 @@ public class PropertyHolder {
             Codec.list(PROPERTY_CODEC).optionalFieldOf("remove", new ArrayList<>()).forGetter(PropertyHolder::getRemove)
     ).apply(instance, PropertyHolder::new));
 
-    private final Map<ModuleProperty<?>, Object> replace;
-    private final Map<ModuleProperty<?>, Object> merge;
-    private final List<ModuleProperty<?>> remove;
+    public static final Codec<PropertyHolder> CODEC = MAP_CODEC.codec();
+
+    private Map<ModuleProperty<?>, Object> replace;
+    private Map<ModuleProperty<?>, Object> merge;
+    private List<ModuleProperty<?>> remove;
 
     public PropertyHolder() {
         this(new HashMap<>(), new HashMap<>(), new ArrayList<>());
@@ -86,13 +91,26 @@ public class PropertyHolder {
         this.remove = remove;
     }
 
-    public void load(ResourceLocation id) {
-        replace.forEach((p, data) -> {
-            try {
-                p.load(id, p.encodeCast(data), true);
-            } catch (Exception ignored) {
-            }
-        });
+    public void load(ResourceLocation id, boolean isClient) {
+        replace = load(replace, id, isClient);
+        merge = load(merge, id, isClient);
+    }
+
+    private static Map<ModuleProperty<?>, Object> load(Map<ModuleProperty<?>, Object> replace, ResourceLocation id, boolean isClient) {
+        return replace.entrySet().stream()
+                .filter(entry -> {
+                    try {
+                        return entry.getKey().load(id, entry.getKey().encodeCast(entry.getValue()), isClient);
+                    } catch (Exception ignored) {
+                        Miapi.LOGGER.warn(
+                                "could not load Property " +
+                                entry.getKey().getClass() + " " +
+                                RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY.findKey(entry.getKey()),
+                                ignored
+                        );
+                        return false;
+                    }
+                }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     public Map<ModuleProperty<?>, Object> getReplace() {

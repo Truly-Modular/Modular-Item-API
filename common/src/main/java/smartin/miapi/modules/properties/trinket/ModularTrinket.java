@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import smartin.miapi.Miapi;
 import smartin.miapi.modules.properties.attributes.AttributeProperty;
 
 public class ModularTrinket implements Trinket {
@@ -21,6 +22,10 @@ public class ModularTrinket implements Trinket {
         AttributeProperty.property.getData(stack).ifPresent(resourceLocationMapMap -> {
             resourceLocationMapMap.forEach((attributeID, map) -> {
                 Attribute attribute = AttributeProperty.findAttribute(attributeID);
+                if (attribute == null) {
+                    Miapi.LOGGER.warn("Unkown attribute read on Modular Trinket with id " + attributeID);
+                    return;
+                }
                 Holder<Attribute> attributeHolder = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute);
                 map.forEach((op, a) -> {
                     a.forEach((group, resolveable) -> {

@@ -26,7 +26,7 @@ public final class ElytraTrimsCompat {
         ClientEvents.RESOLVE_COLOR_PROVIDER.register(
                 ElytraTrimsCompat::resolveColorProvider
         );
-        //RenderPass.COLLECT_PASSES.register(ElytraTrimsCompat::findPasses);
+        //RenderPass.COLLECT_PASSES.tick(ElytraTrimsCompat::findPasses);
     }
 
     private static void findPasses(List<RenderPass> passes,

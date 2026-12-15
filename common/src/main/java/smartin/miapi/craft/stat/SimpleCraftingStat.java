@@ -2,6 +2,11 @@ package smartin.miapi.craft.stat;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import smartin.miapi.blocks.IModularWorkbench;
 import smartin.miapi.item.modular.StatResolver;
@@ -10,11 +15,6 @@ import smartin.miapi.modules.ModuleInstance;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.nbt.DoubleTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * An implementation of {@link CraftingStat} with a double as its stat instance.
@@ -78,11 +78,11 @@ public class SimpleCraftingStat implements CraftingStat<Double> {
 
     @Override
     public Double multiply(Double first, Double second) {
-        return first+second;
+        return first*second;
     }
 
     @Override
     public Double add(Double first, Double second) {
-        return first*second;
+        return first+second;
     }
 }

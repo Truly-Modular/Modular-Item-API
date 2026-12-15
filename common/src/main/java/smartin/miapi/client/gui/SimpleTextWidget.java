@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 
 public class SimpleTextWidget extends InteractAbleWidget {
     public Component text;
@@ -12,10 +13,10 @@ public class SimpleTextWidget extends InteractAbleWidget {
 
     public SimpleTextWidget(int x, int y, int width, int height, Component text) {
         super(x, y, width, height, Component.empty());
-        this.text = text;
+        setText(text);
     }
 
-    public void setText(Component text) {
+    public void setText(@NotNull Component text) {
         this.text = text;
     }
 
