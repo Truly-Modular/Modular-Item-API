@@ -21,6 +21,7 @@ import smartin.miapi.modules.properties.util.CodecProperty;
 import smartin.miapi.modules.properties.util.MergeAble;
 import smartin.miapi.modules.properties.util.MergeType;
 
+import java.io.FileNotFoundException;
 import java.util.*;
 
 public class ChainModelProperty
@@ -106,7 +107,13 @@ public class ChainModelProperty
     @Override
     public boolean load(ResourceLocation moduleKey, JsonElement data, boolean isClient) throws Exception {
         if (isClient) {
-            decode(data).forEach(ChainModelData::prepareModels);
+            decode(data).forEach(modelData->{
+                try {
+                    modelData.prepareModels();
+                }catch (FileNotFoundException f){
+                    throw new RuntimeException(f);
+                }
+            });
         }
         return true;
     }
@@ -247,7 +254,7 @@ public class ChainModelProperty
         }
 
 
-        public void prepareModels() {
+        public void prepareModels() throws FileNotFoundException{
             prepareModelList(models);
 
             if (baseSegments != null) {
@@ -263,7 +270,7 @@ public class ChainModelProperty
             }
         }
 
-        private static void prepareModelList(List<ModelData> list) {
+        private static void prepareModelList(List<ModelData> list) throws FileNotFoundException {
             if (list == null) return;
 
             for (ModelData data : list) {

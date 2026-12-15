@@ -60,7 +60,7 @@ public class DynamicBakery {
             }
             return model;
         } catch (Exception e) {
-            e.printStackTrace();
+            Miapi.LOGGER.warn("Failed to load block model for dynamic bakery!", e);
             return null;
         }
     }

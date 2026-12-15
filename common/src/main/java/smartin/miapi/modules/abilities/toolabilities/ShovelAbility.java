@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import org.jetbrains.annotations.Nullable;
 import smartin.miapi.mixin.item.ShovelItemAccessor;
 import smartin.miapi.modules.abilities.util.ToolAbilities;
 
@@ -31,11 +32,15 @@ public class ShovelAbility extends ToolAbilities {
         if (context.getClickedFace() == Direction.DOWN) {
             return InteractionResult.PASS;
         } else {
-            Player playerEntity = context.getPlayer();
+            @Nullable Player playerEntity = context.getPlayer();
             BlockState blockState2 = ShovelItemAccessor.getPATH_STATES().get(blockState.getBlock());
             BlockState blockState3 = null;
             if (blockState2 != null && world.getBlockState(blockPos.above()).isAir()) {
-                world.playSound(playerEntity, blockPos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+                if (playerEntity != null) {
+                    world.playSound(playerEntity, blockPos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+                } else {
+                    world.playLocalSound(blockPos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                }
                 blockState3 = blockState2;
             } else if (blockState.getBlock() instanceof CampfireBlock && blockState.getValue(CampfireBlock.LIT)) {
                 if (!world.isClientSide()) {
@@ -49,9 +54,11 @@ public class ShovelAbility extends ToolAbilities {
             if (blockState3 != null) {
                 if (!world.isClientSide) {
                     world.setBlock(blockPos, blockState3, 11);
-                    world.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(playerEntity, blockState3));
                     if (playerEntity != null) {
+                        world.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(playerEntity, blockState3));
                         context.getItemInHand().hurtAndBreak(1, playerEntity, getEquipmentSlot(context.getHand()));
+                    } else {
+                        world.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
                     }
                 }
 

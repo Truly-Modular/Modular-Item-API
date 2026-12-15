@@ -423,7 +423,7 @@ public class StatResolver {
      * Registers a resolver for the given keyword.
      *
      * @param keyWord  the resolver keyword
-     * @param resolver the resolver to register
+     * @param resolver the resolver to tick
      */
     public static void registerResolver(String keyWord, Resolver resolver) {
         resolverMap.put(keyWord, resolver);

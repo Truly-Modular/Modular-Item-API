@@ -39,9 +39,9 @@ public class ModuleSynergy extends SynergyManager.Synergy implements Validator<M
     }
 
     @Override
-    public void register(ResourceLocation path) {
+    public void register(ResourceLocation path, boolean isClient) {
         SynergyManager.moduleSynergies.computeIfAbsent(moduleId, k -> new ArrayList<>()).add(this);
-        super.register(path);
+        super.register(path, isClient);
     }
 
     @Override

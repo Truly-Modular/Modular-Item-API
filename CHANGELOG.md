@@ -1,8 +1,7 @@
 ## v2.4.3 1.21)
 
 ### Additions
-- added encoding for TrueCondition
-- added CraftingEffect
+- added CraftingEffect Property
 
 ### Changes
 - lang file now takes priority over provided translation in materials
@@ -19,3 +18,5 @@
 - fixed crash in skin menu after texture pack reload
 - fix allowing duplicate tags from different sources
 - fixed arrow dispenser behaviour
+- fixed multiple minor crashes
+- fixed composite and condition encoding

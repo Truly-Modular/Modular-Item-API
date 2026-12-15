@@ -29,7 +29,7 @@ public abstract class EntityMixin {
         }
     }
 
-    @Inject(method = "stopRiding", at = @At("TAIL"))
+    @Inject(method = "stopRiding", at = @At("HEAD"))
     private void miapi$stopRidingEvent(CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
         MiapiEvents.STOP_RIDING.invoker().ride(entity, entity.getVehicle());

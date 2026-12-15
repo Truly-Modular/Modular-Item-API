@@ -395,11 +395,12 @@ public class LiveDataPackManager implements AutoCloseable {
     }
 
     public boolean checkAndValidateDatapacks(boolean forced) {
-        if (!forced && !isValidating && (!checkFileChanges() || ReloadEvents.isInReload())) {
+        if (!forced && (isValidating || ReloadEvents.isInReload() || !checkFileChanges())) {
             return false;
         }
         isValidating = true;
         List<MiapiEditor> editors = new ArrayList<>(openedEditors);
+        openedEditors.clear();
         editors.forEach(miapiEditor -> {
             if (miapiEditor instanceof Closeable closeable) {
                 try {
@@ -440,7 +441,8 @@ public class LiveDataPackManager implements AutoCloseable {
                                         ResourceLocation resourceLocation = Miapi.id(pathWithoutExt);
                                         String data = Files.readString(file.toPath());
                                         if (shouldLoadJson(data)) {
-                                            var editor = new JsonEditor(Files.readString(file.toPath()), (f) -> {
+                                            var editor = new JsonEditor(Files.readString(file.toPath()), (json) -> {
+                                                saveFile(path, json);
                                             }, path, resourceLocation);
                                             editor.resourceLocation = resourceLocation;
                                             editor.closeOnNoError = true;
@@ -472,6 +474,37 @@ public class LiveDataPackManager implements AutoCloseable {
         return true;
     }
 
+    private static void saveFile(Path path, String json) {
+        try {
+            Files.writeString(
+                    path,
+                    json,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING,
+                    StandardOpenOption.WRITE
+            );
+
+            Files.writeString(
+                    path,
+                    json,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING,
+                    StandardOpenOption.WRITE
+            );
+
+            EditorLogger.getLogger().info(
+                    "Saved edited datapack JSON: {}",
+                    path
+            );
+        } catch (IOException e) {
+            EditorLogger.getLogger().error(
+                    "Failed to save edited JSON: {}",
+                    path,
+                    e
+            );
+        }
+    }
+
     private ResourceLocation getResourceLocation(Path dataDir, Path filePath) {
         Path relativePath = dataDir.relativize(filePath);
         if (relativePath.getNameCount() < 2) return null;
@@ -500,14 +533,10 @@ public class LiveDataPackManager implements AutoCloseable {
                 EditorLogger.getLogger().error("Failed to close watch service: {}", e.getMessage());
             }
         }
-
-        // Cancel all watch keys
         watchKeys.forEach((key, context) -> {
             key.cancel();
         });
         watchKeys.clear();
-
-        // Close all opened editors
         openedEditors.forEach(editor -> {
             try {
                 if (editor instanceof AutoCloseable closeable) {

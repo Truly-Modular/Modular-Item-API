@@ -75,7 +75,7 @@ public record ItemModule(ResourceLocation id, Map<ModuleProperty<?>, Object> pro
             Map<String, JsonElement> rawProperties = moduleJson.asMap();
             rawProperties.forEach((key, json) -> isValidProperty(key, path, json, isClient, (pair) -> decodedProperties.put(pair.getFirst(), pair.getSecond())));
             return new ItemModule(revisedID, decodedProperties);
-            //RegistryInventory.modules.register(revisedID, new ItemModule(revisedID, decodedProperties));
+            //RegistryInventory.modules.tick(revisedID, new ItemModule(revisedID, decodedProperties));
         } catch (Exception e) {
             LOGGER.warn("Could not load Module " + path, e);
             return null;

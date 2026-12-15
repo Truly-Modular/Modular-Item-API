@@ -102,8 +102,9 @@ public class SynergyManager {
 
         protected abstract ResourceLocation getType();
 
-        public void register(ResourceLocation path) {
+        public void register(ResourceLocation path, boolean isClient) {
             this.path = path;
+            holder.load(Miapi.id("synergy." + path.toLanguageKey()), isClient);
         }
 
 

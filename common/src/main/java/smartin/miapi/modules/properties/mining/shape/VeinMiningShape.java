@@ -23,8 +23,8 @@ import java.util.Queue;
  * @description_start
  * The Vein shape, mines connected ones of the same block
  * @description_end
- * @data max: The maximum distance blocks can be mined.
- * @data size: The maximum amount of blocks mined.
+ * @data max: The maximum distance allowed can be mined.
+ * @data size: The maximum amount of allowed mined.
  */
 public class VeinMiningShape implements MiningShape {
     public static MapCodec<VeinMiningShape> CODEC = AutoCodec.of(VeinMiningShape.class);

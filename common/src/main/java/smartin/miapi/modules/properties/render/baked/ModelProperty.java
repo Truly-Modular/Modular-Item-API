@@ -31,6 +31,7 @@ import smartin.miapi.modules.properties.util.CodecProperty;
 import smartin.miapi.modules.properties.util.MergeAble;
 import smartin.miapi.modules.properties.util.MergeType;
 
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -176,7 +177,11 @@ public class ModelProperty extends CodecProperty<List<ModelData>> {
     public boolean load(ResourceLocation moduleKey, JsonElement data, boolean isClient) throws Exception {
         decode(data).forEach(modelData -> {
             modelData.repair();
-            ModelManager.loadModelsByPath(modelData.path);
+            try {
+                ModelManager.loadModelsByPath(modelData.path);
+            } catch (FileNotFoundException e) {
+                throw new RuntimeException(e);
+            }
         });
         return true;
     }

@@ -40,10 +40,10 @@ public class MaterialSynergy extends SynergyManager.Synergy implements Validator
     }
 
     @Override
-    public void register(ResourceLocation path) {
+    public void register(ResourceLocation path, boolean isClient) {
         this.path = path;
         SynergyManager.materialSynergies.computeIfAbsent(materialId, k -> new ArrayList<>()).add(this);
-        super.register(path);
+        super.register(path, isClient);
     }
 
     @Override

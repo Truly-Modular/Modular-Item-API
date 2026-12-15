@@ -182,7 +182,7 @@ public class TrulyModularForge {
                     if (pack != null) {
                         event.addRepositorySource((packConsumer) -> packConsumer.accept(pack));
                     } else {
-                        Miapi.LOGGER.error("could not register internal optional datapack from miapi!");
+                        Miapi.LOGGER.error("could not tick internal optional datapack from miapi!");
                     }
                 }
             });

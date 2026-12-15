@@ -210,9 +210,9 @@ public class Transform {
         rotationMatrix.getScale(scale);
 
         rotationMatrix.scale(
-                1.0f / scale.x,
-                1.0f / scale.y,
-                1.0f / scale.z
+                scale.x != 0 ? 1.0f / scale.x : 1.0f,
+                scale.y != 0 ? 1.0f / scale.y : 1.0f,
+                scale.z != 0 ? 1.0f / scale.z : 1.0f
         );
         return getEulerAnglesXYZ(rotationMatrix, new Vector3f()).mul(57.29577951308232f);
     }

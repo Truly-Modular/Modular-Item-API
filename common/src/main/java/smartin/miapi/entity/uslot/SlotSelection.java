@@ -21,7 +21,7 @@ public record SlotSelection(
     public static final Codec<List<UEquipmentSlot>> LIST_CODEC = Miapi.toListOrSimple(SINGLE_CODEC);
     public static final Codec<SlotSelection> OBJECT_CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    LIST_CODEC.optionalFieldOf("blacklist", List.of())
+                    LIST_CODEC.optionalFieldOf("forbidden", List.of())
                             .forGetter(SlotSelection::blacklist),
                     LIST_CODEC.optionalFieldOf("whitelist")
                             .forGetter(SlotSelection::whitelist)

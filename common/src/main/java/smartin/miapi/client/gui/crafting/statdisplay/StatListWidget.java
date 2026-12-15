@@ -158,11 +158,11 @@ public class StatListWidget extends InteractAbleWidget {
         addStatDisplay(SinglePropertyStatDisplay
                 .builder(BlockProperty.property)
                 .setMax(50)
-                .setTranslationKey(BlockProperty.KEY).register());
+                .setTranslationKey(BlockProperty.KEY).tick());
         addStatDisplay(SinglePropertyStatDisplay
                 .builder(AirDragProperty.property)
                 .setMax(1)
-                .setTranslationKey(AirDragProperty.KEY).register());
+                .setTranslationKey(AirDragProperty.KEY).tick());
 
          */
         addStatDisplay(SinglePropertyStatDisplay

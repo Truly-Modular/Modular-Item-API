@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor;
+import org.jetbrains.annotations.Nullable;
 import smartin.miapi.client.gui.crafting.CraftingScreen;
 
 import java.util.function.Consumer;
@@ -16,7 +17,7 @@ import java.util.function.Consumer;
  */
 @Environment(EnvType.CLIENT)
 public class SimpleButton<T> extends InteractAbleWidget {
-    private final T toCallback;
+    private final @Nullable T toCallback;
     private final Consumer<T> callback;
     public boolean isEnabled = true;
     public ScrollingTextWidget textWidget;
@@ -32,7 +33,7 @@ public class SimpleButton<T> extends InteractAbleWidget {
      * @param toCallback The argument to pass to the callback.
      * @param callback   The callback to invoke when the button is clicked.
      */
-    public SimpleButton(int x, int y, int width, int height, Component title, T toCallback, Consumer<T> callback) {
+    public SimpleButton(int x, int y, int width, int height, Component title, @Nullable T toCallback, Consumer<T> callback) {
         super(x, y, width, height, title);
         assert callback != null;
         this.toCallback = toCallback;

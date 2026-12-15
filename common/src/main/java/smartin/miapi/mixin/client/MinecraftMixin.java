@@ -30,6 +30,6 @@ public abstract class MinecraftMixin {
     @Inject(method = "Lnet/minecraft/client/Minecraft;runTick(Z)V", at = @At("HEAD"))
     public void miapi$modelLoad(boolean renderLevel, CallbackInfo ci) {
         Minecraft minecraft = (Minecraft) (Object) this;
-        ClientEvents.CLIENT_TICK.invoker().register(minecraft);
+        ClientEvents.CLIENT_TICK.invoker().tick(minecraft);
     }
 }

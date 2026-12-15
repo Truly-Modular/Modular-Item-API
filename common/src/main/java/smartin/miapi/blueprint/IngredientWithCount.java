@@ -30,12 +30,10 @@ public class IngredientWithCount {
     public static final Codec<IngredientWithCount> CODEC = new Codec<>() {
         @Override
         public <T> DataResult<Pair<IngredientWithCount, T>> decode(DynamicOps<T> ops, T input) {
-            // Decode the ingredient with embedded count
             return Ingredient.CODEC.decode(ops, input).flatMap(pair -> {
                 Ingredient ingredient = pair.getFirst();
                 T ingredientData = pair.getSecond();
 
-                // Extract the count from the ingredient
                 return ops.getNumberValue(ops.get(ingredientData, "value").getOrThrow())
                         .map(count -> new IngredientWithCount(ingredient, count.doubleValue()))
                         .map(countIngredient -> Pair.of(countIngredient, input));
@@ -44,8 +42,10 @@ public class IngredientWithCount {
 
         @Override
         public <T> DataResult<T> encode(IngredientWithCount input, DynamicOps<T> ops, T prefix) {
-            // Encode the ingredient with embedded count
             var result = Ingredient.CODEC.encode(input.ingredient, ops, prefix);
+            if(result.error().isPresent()){
+                return result.error().get();
+            }
             ops.set(result.result().get(), "value", ops.createDouble(input.count));
             return result;
         }

@@ -7,10 +7,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -125,16 +122,18 @@ public class CrossbowAbility implements ItemUseAbility<CrossbowAbility.Context> 
         return projectile.contains(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
     }
 
-    /* ----------- Example of withFlag usage when fetching ammo ----------- */
-    private static <T> T withFlag(ItemStack stack, CopyItemAbility.ItemContext item, Supplier<T> action) {
+    /*
+    Example of withFlag usage when fetching ammo
+     */
+    private static <T> T withFlag(ItemStack stack, boolean withFlag, Item item, Supplier<T> action) {
         if (item == null) return null;
         try {
-            if (item.fakeItemIdentity) {
-                MixinContextFlags.IGNORE_NEXT_GET_ITEM_CALL.get().put(stack, item.item);
+            if (withFlag) {
+                MixinContextFlags.IGNORE_NEXT_GET_ITEM_CALL.get().put(stack, item);
             }
             return action.get();
         } finally {
-            if (item.fakeItemIdentity) {
+            if (withFlag) {
                 MixinContextFlags.IGNORE_NEXT_GET_ITEM_CALL.get().remove(stack);
             }
         }

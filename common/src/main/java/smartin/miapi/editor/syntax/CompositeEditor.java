@@ -53,12 +53,9 @@ public class CompositeEditor implements EditorInterface {
             }
 
             int subOffset = findLine(rawContent, entry.path);
+            String cutRawContent = cutAfterLine(rawContent, subOffset);
 
-            errors.addAll(entry.editor.validateContent(
-                    sub,
-                    rawContent,
-                    offset + subOffset
-            ));
+            errors.addAll(entry.editor.validateContent(sub, cutRawContent, offset + subOffset));
         }
 
         return errors;
@@ -109,5 +106,25 @@ public class CompositeEditor implements EditorInterface {
             }
         }
         return 1;
+    }
+
+    private String cutAfterLine(String content, int line) {
+        if (line <= 0) {
+            return content;
+        }
+
+        int currentLine = 1;
+
+        for (int i = 0; i < content.length(); i++) {
+            if (content.charAt(i) == '\n') {
+                currentLine++;
+
+                if (currentLine == line + 1) {
+                    return content.substring(i + 1);
+                }
+            }
+        }
+
+        return "";
     }
 }

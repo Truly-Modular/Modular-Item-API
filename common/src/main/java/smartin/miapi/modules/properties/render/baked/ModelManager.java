@@ -30,7 +30,7 @@ public class ModelManager {
      * scans all known material variants as well
      * @param filePath
      */
-    public static void loadModelsByPath(String filePath) {
+    public static void loadModelsByPath(String filePath) throws FileNotFoundException {
         String materialKey = "[material.texture]";
         Map<String, BlockModel> models = new HashMap<>();
         if (filePath.contains(materialKey)) {
@@ -39,7 +39,7 @@ public class ModelManager {
                 BlockModel model = loadModelFromFilePath(path);
                 models.put("default", model);
             } catch (FileNotFoundException | CacheLoader.InvalidCacheLoadException fileNotFoundException) {
-                throw new RuntimeException(fileNotFoundException);
+                throw new FileNotFoundException(fileNotFoundException.getMessage());
             }
             MaterialProperty.getTextureKeys().forEach((path) -> {
                 try {
@@ -56,7 +56,7 @@ public class ModelManager {
                 BlockModel model = loadModelFromFilePath(filePath);
                 models.put("default", model);
             } catch (FileNotFoundException | CacheLoader.InvalidCacheLoadException fileNotFoundException) {
-                throw new RuntimeException(fileNotFoundException);
+                throw new FileNotFoundException(fileNotFoundException.getMessage());
             }
         }
     }

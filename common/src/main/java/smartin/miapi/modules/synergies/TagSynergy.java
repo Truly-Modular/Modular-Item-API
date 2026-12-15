@@ -36,8 +36,8 @@ public class TagSynergy extends SynergyManager.Synergy {
     }
 
     @Override
-    public void register(ResourceLocation path) {
+    public void register(ResourceLocation path, boolean isClient) {
         SynergyManager.tagSynergies.computeIfAbsent(tag, k -> new ArrayList<>()).add(this);
-        super.register(path);
+        super.register(path, isClient);
     }
 }

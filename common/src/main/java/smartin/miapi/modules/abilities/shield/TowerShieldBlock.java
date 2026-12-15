@@ -30,19 +30,19 @@ public class TowerShieldBlock implements ItemUseDefaultCooldownAbility<TowerShie
             ItemStack itemStack = event.defender.getUseItem();
             BlockData data = getSpecialContext(itemStack);
             if (data != null) {
-                itemStack.update(TowerShieldComponent.TOWER_SHIELD_COMPONENT, new TowerShieldComponent(event.defender.level().getGameTime()), (towerShieldComponent -> {
-                    towerShieldComponent.blockCount++;
-                    if (towerShieldComponent.blockCount > data.block.getValue()) {
+                itemStack.update(TowerShieldComponent.TOWER_SHIELD_COMPONENT, new TowerShieldComponent(0,event.defender.level().getGameTime()), (old -> {
+                    int nextBlockCount = old.blockCount() + 1;
+                    if (old.blockCount() > data.block.getValue()) {
                         if (event.defender instanceof Player player) {
                             double cooldown = data.cooldown.getValue();
                             if (event.damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
                                 cooldown += livingEntity.getAttributeValue(AttributeRegistry.SHIELD_BREAK) * 20 - 100;
                             }
                             player.getCooldowns().addCooldown(itemStack.getItem(), Math.max(20, (int) cooldown));
-                            towerShieldComponent.blockCount = 0;
+                            nextBlockCount = 0;
                         }
                     }
-                    return towerShieldComponent;
+                    return new TowerShieldComponent(nextBlockCount,old.blockCount());
                 }));
             }
             return EventResult.pass();
@@ -67,13 +67,17 @@ public class TowerShieldBlock implements ItemUseDefaultCooldownAbility<TowerShie
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, BlockData context) {
         ItemStack itemStack = user.getItemInHand(hand);
-        var component = itemStack.get(TowerShieldComponent.TOWER_SHIELD_COMPONENT);
-        if (component != null) {
-            component.update(world.getGameTime(), (int) context.cooldown.getValue());
-            itemStack.set(TowerShieldComponent.TOWER_SHIELD_COMPONENT, component);
-        }
+        updateShield(itemStack, world.getGameTime(), (int) context.cooldown.getValue());
         setAnimation(user, hand, context.animation);
         return InteractionResultHolder.pass(user.getItemInHand(hand));
+    }
+
+    public void updateShield(ItemStack itemStack, long lastTickActiveTick, int cooldown) {
+        itemStack.update(TowerShieldComponent.TOWER_SHIELD_COMPONENT,new TowerShieldComponent(0,lastTickActiveTick-cooldown),(old->{
+            long tick = old.lastTickActive() - lastTickActiveTick;
+            int countReduction = (int) Math.floor((double) (int) tick / cooldown);
+            return new TowerShieldComponent(Math.max(0, old.blockCount() - countReduction),tick);
+        }));
     }
 
     @Override

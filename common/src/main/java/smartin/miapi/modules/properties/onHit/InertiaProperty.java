@@ -43,7 +43,7 @@ public class InertiaProperty extends DoubleProperty {
      * Computes the velocity-based multiplier for inertia damage.
      * <p>
      * f(x) = (log(x + 0.1) + 1) / 2
-     * where x is speed in blocks/tick.
+     * where x is speed in allowed/tick.
      */
     private static double computeVelocityMultiplier(double speed) {
 

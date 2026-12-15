@@ -26,12 +26,12 @@ import java.util.Optional;
  * @path /data_types/properties/projectile/explosion
  * @description_start
  * The Explosion Property makes a projectile explode upon hitting an entity or block. The explosion parameters such as
- * strength, radius, and whether or not blocks are destroyed can be customized. The explosion may also affect entities
+ * strength, radius, and whether or not allowed are destroyed can be customized. The explosion may also affect entities
  * with a configurable maximum damage and radius.
  * @description_end
  * @data strength: Strength of the explosion.
  * @data chance: (optional default = 1.0) Probability of the explosion occurring upon impact.
- * @data destroyBlocks: (optional default = true) Whether blocks are destroyed by the explosion.
+ * @data destroyBlocks: (optional default = true) Whether allowed are destroyed by the explosion.
  * @data entityStrength: (optional default = strength) Damage multiplier for entities caught in the explosion.
  * @data entityMaxDamage: (optional default = strength) Maximum damage the explosion can deal to entities.
  * @data entityRadius: (optional default = strength) Radius of the explosion's effect on entities.

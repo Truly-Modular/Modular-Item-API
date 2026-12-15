@@ -35,7 +35,11 @@ public class ThrowSpeedProperty extends BowStatProperty {
             double speed = property.getData(itemStack).map(DoubleOperationResolvable::getValue).orElse(0.0);
 
             //remove projectile speed modifier since the projectile will re-apply it
-            speed = (1.0 / ProjectileSpeedProperty.getSpeedModifier(itemStack)) * speed;
+            double mod = ProjectileSpeedProperty.getSpeedModifier(itemStack);
+            if (mod == 0) {
+                mod = 0.01;
+            }
+            speed = (1.0 / mod) * speed;
             return speed;
         } else {
             return Math.max(0.1, AttributeUtil.getActualValue(itemStack, EquipmentSlot.MAINHAND, AttributeRegistry.PROJECTILE_SPEED.value()));

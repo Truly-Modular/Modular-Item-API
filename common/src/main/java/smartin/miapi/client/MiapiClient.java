@@ -243,7 +243,7 @@ public class MiapiClient {
             MiapiEvents.CLEAR_CACHE.invoker().onReload();
         });
         /*
-        ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, new PreparableReloadListener() {
+        ReloadListenerRegistry.tick(PackType.CLIENT_RESOURCES, new PreparableReloadListener() {
             @Override
             public @NotNull CompletableFuture<Void> reload(PreparationBarrier preparationBarrier, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
                 return CompletableFuture.runAsync(() -> {
@@ -356,7 +356,7 @@ public class MiapiClient {
         }
         //Minecraft client = Minecraft.getInstance();
         //materialAtlasManager = new MaterialAtlasManager(client.getTextureManager());
-        //ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, materialAtlasManager);
+        //ReloadListenerRegistry.tick(PackType.CLIENT_RESOURCES, materialAtlasManager);
         CodecBehavior.registerClass(HumanoidPoseAnimation.PartState.class, NucleusHelper.codec);
         StandardUIImpl.setup();
     }
