@@ -55,7 +55,7 @@ import java.util.Optional;
  * @data flexibility_factor: An optional (default = 1.0) double that adjusts material substitution based on flexibility values.
  * @data chance: An optional (default = 1.0) that sets the chance for a swap to occur in the first place.
  * @data forbidden: An optional list of Material IDs representing materials that cannot be substituted.
- * @data whitelist: An optional list of Material IDs, if set allowed all entries not on this list.
+ * @data whitelist: An optional list of Material IDs, if set blocks all entries not on this list.
  */
 
 public record MaterialSwapLootFunction(

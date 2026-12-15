@@ -43,7 +43,7 @@ import java.util.*;
  * @data material: An material ID to target a different material then found on the item. if none are set the most powerfull material on the item is chosen instead
  * @data chance: An optional (default = 1.0) that sets the chance for a swap to occur in the first place.
  * @data forbidden: An optional list of Module IDs representing modules that cannot be substituted.
- * @data whitelist: An optional list of Module IDs, if set allowed all entries not on this list.
+ * @data whitelist: An optional list of Module IDs, if set blocks all entries not on this list.
  */
 
 public record ModuleSwapLootFunction(
