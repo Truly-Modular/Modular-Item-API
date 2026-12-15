@@ -20,3 +20,4 @@
 - fixed arrow dispenser behaviour
 - fixed multiple minor crashes
 - fixed composite and condition encoding
+- fixed editor not working + synergy debugging
