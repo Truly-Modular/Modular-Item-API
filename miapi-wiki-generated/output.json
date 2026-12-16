@@ -328,7 +328,7 @@
           "sub_pages": {
             "material_swap": {
               "header": "Material Swap Loot Function",
-              "description": " The `MaterialSwapLootFunction` is a loot function  \nthat randomizes the materials of a modular item when generated\ras loot. This function compares the item’s materials with a specified material\rand replaces it with a new one based on several configurable parameters.\rThese parameters control the bounds, mining level, tier, hardness, and flexibility\rfactors that influence the selection of substitute materials.\rAdditionally, the function can filter materials using\ra whitelist or blacklist to limit or exclude certain materials from substitution.\rThis allows for very random items within the loot-pool that still retain roughly the same strength level\r* Its full ID is ```\"miapi:material_swap\"```\r",
+              "description": " The `MaterialSwapLootFunction` is a loot function  \nthat randomizes the materials of a modular item when generated\ras loot. This function compares the item’s materials with a specified material\rand replaces it with a new one based on several configurable parameters.\rThese parameters control the bounds, mining level, tier, hardness, and flexibility\rfactors that influence the selection of substitute materials.\rAdditionally, the function can filter materials using\ra whitelist or forbidden to limit or exclude certain materials from substitution.\rThis allows for very random items within the loot-pool that still retain roughly the same strength level\r* Its full ID is ```\"miapi:material_swap\"```\r",
               "java": "common/src/main/java/smartin/miapi/loot/MaterialSwapLootFunction.java",
               "data": {
                 "material": " An optional material ID to substitute, if not set the highest found material will be used instead",
@@ -339,7 +339,7 @@
                 "hardness_factor": " An optional double (default = 1.0) that influences the selection of materials based on their hardness.",
                 "flexibility_factor": " An optional (default = 1.0) double that adjusts material substitution based on flexibility values.",
                 "chance": " An optional (default = 1.0) that sets the chance for a swap to occur in the first place.",
-                "blacklist": " An optional list of Material IDs representing materials that cannot be substituted.",
+                "forbidden": " An optional list of Material IDs representing materials that cannot be substituted.",
                 "whitelist": " An optional list of Material IDs, if set blocks all entries not on this list."
               },
               "key_words": []
@@ -351,7 +351,7 @@
               "data": {
                 "material": " An material ID to target a different material then found on the item. if none are set the most powerfull material on the item is chosen instead",
                 "chance": " An optional (default = 1.0) that sets the chance for a swap to occur in the first place.",
-                "blacklist": " An optional list of Module IDs representing modules that cannot be substituted.",
+                "forbidden": " An optional list of Module IDs representing modules that cannot be substituted.",
                 "whitelist": " An optional list of Module IDs, if set blocks all entries not on this list."
               },
               "key_words": []
@@ -517,6 +517,12 @@
               "data": {},
               "key_words": []
             },
+            "crafting_effect": {
+              "header": "Crafting Effect Property",
+              "description": "Crafting Effects work by evaluating the condition during craft.\rthen the ID is saved to the module data.\rif this data is set, the properties are applied.\rthe properties work the same as in Synergies with merge, replace and remove.\r\r\rexample:\r```json\r{\r    \"crafting_effect\": {\r        \"id\": \"my_addon:custom_effect\",\r        \"condition\": {\r            \"type\": \"miapi:advancement\",\r            \"advancement\": \"minecraft:nether/obtain_crying_obsidian\"\r        },\r        \"merge\": {\r            \"alpha_overwrite\": 0.3\r        }\r    }\r}\r```",
+              "data": {},
+              "key_words": []
+            },
             "display_name": {
               "header": "Display Name Property",
               "description": " The DisplayNameProperty enables the customization of item display names based on module data. It retrieves the display name  \nby resolving it through module instances and materials. The display name can be dynamically generated using translation keys\rand material-specific translations.\r",
@@ -667,7 +673,7 @@
                 },
                 "shape": {
                   "header": "Mining Shape Property",
-                  "description": " The MiningShapeProperty controls how tools mine multiple blocks based on the configured mining shapes, conditions, and modes.  \nThis allows for varied mining behaviors such as mining entire veins or large areas with a single action.\r<p>\rThe property supports different mining shapes (e.g., cubes, veins), conditions (e.g., block tags, always mine), and modes (e.g., instant, staggered).\rIt also incorporates mining modifiers that can influence mining behavior, such as requiring all blocks to be the same type.\r",
+                  "description": " The MiningShapeProperty controls how tools mine multiple allowed based on the configured mining shapes, conditions, and modes.  \nThis allows for varied mining behaviors such as mining entire veins or large areas with a single action.\r<p>\rThe property supports different mining shapes (e.g., cubes, veins), conditions (e.g., block tags, always mine), and modes (e.g., instant, staggered).\rIt also incorporates mining modifiers that can influence mining behavior, such as requiring all allowed to be the same type.\r",
                   "data": {
                     "mining_modes": " instant or staggered exist by default",
                     "mining_conditions": " always and block_tag exist by default",
@@ -702,7 +708,7 @@
                     },
                     "mode": {
                       "header": "Mining Mode",
-                      "description": "  \nA Mode controls the Mining directly, basically this is the way blocks are mined.\r",
+                      "description": "  \nA Mode controls the Mining directly, basically this is the way allowed are mined.\r",
                       "java": "common/src/main/java/smartin/miapi/modules/properties/mining/mode/MiningMode.java",
                       "data": {},
                       "key_words": [],
@@ -731,14 +737,14 @@
                     },
                     "modifier": {
                       "header": "Mining Modifiers",
-                      "description": "  \nmodifies the list of blocks to be mined after the shape is set.\r",
+                      "description": "  \nmodifies the list of allowed to be mined after the shape is set.\r",
                       "java": "common/src/main/java/smartin/miapi/modules/properties/mining/modifier/MiningModifier.java",
                       "data": {},
                       "key_words": [],
                       "sub_pages": {
                         "same_block_modifier": {
                           "header": "Same Block modifier",
-                          "description": "  \nThis modifier ensures that only blocks of the same type as the one being initially mined are processed. If the `requireSame` flag is set to true, the modifier will filter the list of blocks to only include those of the same type as the starting block. If set to false, all blocks in the list will be processed.\r",
+                          "description": "  \nThis modifier ensures that only blocks of the same type as the one being initially mined are processed. If the `requireSame` flag is set to true, the modifier will filter the list of allowed to only include those of the same type as the starting block. If set to false, all allowed in the list will be processed.\r",
                           "java": "common/src/main/java/smartin/miapi/modules/properties/mining/modifier/SameBlockModifier.java",
                           "data": {
                             "requireSame": " A boolean flag indicating whether only blocks of the same type as the initial block should be mined."
@@ -786,8 +792,8 @@
                   "java": "common/src/main/java/smartin/miapi/modules/properties/mining/MiningLevelProperty.java",
                   "data": {
                     "mining_rules": "",
-                    "`blocks`": " List of blocks that the tool can mine.",
-                    "`block_list | blacklist_tag`": " List of blocks that the tool cannot mine.",
+                    "`allowed`": " List of blocks that the tool can mine.",
+                    "`forbidden`": " List of blocks that the tool cannot mine.",
                     "`speed`": " A resolvable value that determines the mining speed for the tool.",
                     "`correctForDrops`": " Optional boolean indicating whether the tool is correct for drops.",
                     "`useMaterial`": " Boolean indicating if material properties should affect mining rules."
@@ -931,7 +937,7 @@
                 },
                 "immolate": {
                   "header": "Immolate Property",
-                  "description": " Increases Damage to target on fire.  \nDecreases Damage while self on fire.\r",
+                  "description": "  \nIncreases Damage to target on fire.\rIncreases Damage while on fire.\rDecreases incomming Damage while self on fire if on armor.\r",
                   "java": "common/src/main/java/smartin/miapi/modules/properties/onHit/ImmolateProperty.java",
                   "data": {
                     "value": ""
@@ -1380,6 +1386,16 @@
                 "is_weapon": " A boolean value indicating if the item is considered a weapon."
               },
               "key_words": []
+            },
+            "trinket": {
+              "header": "Modular Trinket",
+              "description": "Truly Modular refers to curio/accessories as \"Trinkets\".\rIts a term used to describe either\rModular Curio/Accessories are quite simple to create.\r```json\r{\r    \"trinket_slots\": [\r        \"belt\"\r    ],\r    \"attributes\": [\r        {\r            \"attribute\": \"miapi:generic.attack_range\",\r            \"value\": \"20\",\r            \"operation\": \"+\",\r            \"slot\": \"trinket\"\r        },\r        {\r            \"attribute\": \"minecraft:generic.movement_speed\",\r            \"value\": \"0.5\",\r            \"operation\": \"+\",\r            \"slot\": \"trinket\"\r        }\r    ]\r}\r```\rSlots in `trinket_slots` are applied to curio or accessories, whatever is currently loaded.\rif neither is loaded, this does nothing.\rTo add slots to a player, one should check Curio or Accessories repsectivly, there is no unified way todo so.\r\rTo add trinket-only attributes, the slot needs to be set to \"trinket\" instead, it will auto-adapt them from the Trinket Slots then.",
+              "data": {},
+              "key_words": [
+                "Trinket",
+                "Curio",
+                "Accessories"
+              ]
             }
           }
         },

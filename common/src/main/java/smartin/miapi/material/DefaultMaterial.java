@@ -154,7 +154,7 @@ public class DefaultMaterial implements Material {
 
     @Override
     public TagKey<Block> getIncorrectBlocksForDrops() {
-        return BlockTags.INCORRECT_FOR_WOODEN_TOOL; // No specific blocks
+        return BlockTags.INCORRECT_FOR_WOODEN_TOOL; // No specific allowed
     }
 
     @Override

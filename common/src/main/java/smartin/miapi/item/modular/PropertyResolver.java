@@ -54,10 +54,10 @@ public class PropertyResolver {
     }
 
     /**
-     * This method can be used to register new {@link PropertyProvider} at any position in the resolving chain
+     * This method can be used to tick new {@link PropertyProvider} at any position in the resolving chain
      *
      * @param identifier       the ID of the new {@link PropertyProvider}
-     * @param propertyProvider the {@link PropertyProvider} to register
+     * @param propertyProvider the {@link PropertyProvider} to tick
      * @param before           all the entries that should resolve after this entry, it will be registered as late as possible
      * @return the now registered {@link PropertyProvider}
      */

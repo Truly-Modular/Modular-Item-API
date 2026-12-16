@@ -1,7 +1,6 @@
 package smartin.miapi.mixin.entity;
 
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -24,10 +23,7 @@ public class MobMixin {
                 livingEntity.removeEffect(RegistryInventory.stunEffect);
                 livingEntity.addEffect(new MobEffectInstance(RegistryInventory.stunResistanceEffect, MiapiConfig.getServerConfig().stunEffectCategory.stunResistanceLength), livingEntity);
             }
-            if (livingEntity instanceof Player playerEntity) {
-                if (!playerEntity.hasEffect(MobEffects.BLINDNESS)) {
-                }
-            } else {
+            if (!(livingEntity instanceof Player)) {
                 if (livingEntity instanceof Mob mob) {
                     mob.setSpeed(0);
                 }

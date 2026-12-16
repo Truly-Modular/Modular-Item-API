@@ -36,7 +36,7 @@ public abstract class InteractAbleWidget extends AbstractWidget implements Rende
     public int randomColor = FastColor.ARGB32.color(180, (int) (Math.random() * 255), (int) (Math.random() * 255), (int) (Math.random() * 255));
 
     /**
-     * This is a Widget register to support Children and parse the events down to them.
+     * This is a Widget tick to support Children and parse the events down to them.
      * Best use in conjunction with the ParentHandledScreen as it also handles Children correct,
      * unlike the base vanilla classes.
      * If you choose to handle some Events yourself and want to support Children yourself, you need to call the correct

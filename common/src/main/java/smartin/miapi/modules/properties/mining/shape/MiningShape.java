@@ -9,8 +9,8 @@ import smartin.miapi.modules.properties.util.InitializeAble;
 import java.util.List;
 
 /**
- * Mining Shape is supposed to be the original scanner for the blocks.
- * Its the Implementation of the Algorythm for scanning blocks
+ * Mining Shape is supposed to be the original scanner for the allowed.
+ * Its the Implementation of the Algorythm for scanning allowed
  * @header Mining Shapes
  * @path /data_types/properties/mining/shape/shapes
  * @description_start

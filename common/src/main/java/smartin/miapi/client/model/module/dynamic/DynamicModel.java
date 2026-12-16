@@ -2,17 +2,12 @@ package smartin.miapi.client.model.module.dynamic;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import smartin.miapi.client.MiapiClient;
 import smartin.miapi.client.model.MiapiModel;
 import smartin.miapi.client.model.module.dynamic.processor.PhysicsProcessor;
-import smartin.miapi.client.model.module.dynamic.thread.DynamicModelPhysicsWork;
-import smartin.miapi.client.model.module.dynamic.thread.PhysicsScheduler;
 
 /**
  * Dynamic model class with util for animation and models that move their submodules.
@@ -20,20 +15,22 @@ import smartin.miapi.client.model.module.dynamic.thread.PhysicsScheduler;
  *
  * @param <S> the State class in question
  */
-public abstract class DynamicModel<S extends SimulationState<S>>
-        implements MiapiModel {
-
-    private S lastState;
+public abstract class DynamicModel<S extends SimulationState<S>> implements MiapiModel {
     private S currentState;
-    public boolean multiThreadPhysicsUpdate = true;
     public PhysicsProcessor<S> processor;
     public boolean init = false;
     public Matrix4f endState = new Matrix4f().identity();
+    public WorldPhysicsAccess worldPhysicsAccess = WorldPhysicsAccess.CLIENT_WORLD;
+
+    protected DynamicModel(PhysicsProcessor<S> processor) {
+        this.processor = processor;
+        processor.setModel(this);
+    }
 
 
-    private S getState(RenderContext context) {
+    private S getState(double timeStamp, Matrix4f projection, Vec3 cameraPos, Vector3f startWorldPos, Vector3f gravity) {
         if (currentState == null) {
-            currentState = createState(MatrixHelper.getCamPos(), context, CURRENT_GRAVITY);
+            currentState = createState(timeStamp, projection, cameraPos, startWorldPos, gravity);
         }
         return currentState;
     }
@@ -48,82 +45,46 @@ public abstract class DynamicModel<S extends SimulationState<S>>
 
     public static Vector3f CURRENT_GRAVITY = new Vector3f(0, -1, 0);
 
-    @Override
-    public void render(RenderContext context) {
+    @Override public void render(RenderContext context) {
+        double now = MiapiClient.currentTickFull();
+        Matrix4f projection = context.matrices().last().pose();
+        Vector3f start = new Vector3f();
+        Vec3 camPos = MatrixHelper.getCamPos();
+        start = MatrixHelper.translatePositionToWorldSpace(start, camPos, projection);
 
-        S state = getState(context);
+        S state = getState(now, projection, camPos, start, CURRENT_GRAVITY);
         if (state == null) {
             return;
         }
 
-        double now = MiapiClient.currentTickFull();
 
-        double elapsedTicks = now - state.lastTime;
-
-        state.lastTime = now;
-
-        float deltaSeconds = (float) (elapsedTicks / 20.0);
-
-        Minecraft.getInstance().getProfiler().push("Physics");
-        if (deltaSeconds > 0) {
-            queuePhysicsUpdate(state, MatrixHelper.getCamPos(), new Vector3f(CURRENT_GRAVITY), context, deltaSeconds);
+        double elapsedTicks = now - state.timeStamp;
+        if (elapsedTicks > 0) {
+            Minecraft.getInstance().getProfiler().push("Physics");
+            currentState = processor.getRenderState(now, projection, MatrixHelper.getCamPos(), start, new Vector3f(CURRENT_GRAVITY), true, context.entity(), worldPhysicsAccess);
+            Minecraft.getInstance().getProfiler().pop();
         }
-        Minecraft.getInstance().getProfiler().pop();
 
         Minecraft.getInstance().getProfiler().push("Rendering");
-        Vector3f start = new Vector3f();
-        Matrix4f end = computeEnd(state, context.matrices());
 
-        renderDynamic(context, start, end, state);
+        Matrix4f end = computeEnd(state, context.matrices());
+        renderDynamic(context, start, end, currentState);
 
         Minecraft.getInstance().getProfiler().pop();
     }
 
     /**
      * Creating the State for the current Context
-     *
-     * @param context
-     * @param down
-     * @return
      */
-    public abstract S createState(Vec3 pos, RenderContext context, Vector3f down);
-
-    protected void queuePhysicsUpdate(S state,
-                                      Vec3 camPos,
-                                      Vector3f down,
-                                      RenderContext context, double deltaSecond) {
-        state.pose = new PoseStack();
-        state.pose.last().pose().set(context.matrices().last().pose());
-        state.cameraPose = camPos;
-        //updatePhysics(state, context.entity(), (float) deltaSecond, context.matrices(), down, context.transformationMode());
-        if (multiThreadPhysicsUpdate) {
-            PhysicsScheduler.submit(
-                    new DynamicModelPhysicsWork<>(
-                            this,
-                            state,
-                            context.transformationMode(),
-                            context.entity(),
-                            down,
-                            deltaSecond
-                    )
-            );
-        } else {
-            updatePhysics(state, context.entity(), (float) deltaSecond, context.matrices(), down, context.transformationMode());
-        }
-    }
+    public abstract S createState(double timeStamp, Matrix4f projection, Vec3 campos, Vector3f startWorldPos, Vector3f gravity);
 
     /**
-     * Physics update.
-     * TODO: add option to run this on worker threads without bugs.
+     * Physics update, directly modify the last state.
+     * any caching/interpolation etc. is handled by other classes
      */
-    public abstract S updatePhysics(
-            S lastState,
-            @Nullable LivingEntity entity,
-            double delta,
-            PoseStack pose,
-            Vector3f down,
-            ItemDisplayContext context
-    );
+    public abstract void updatePhysics(S lastState, Vec3 camPos,
+                                       Vector3f startPos, Vector3f gravity, boolean worldCollision,
+                                       WorldPhysicsAccess physicsAccess, double currentTick);
 
     /**
      * THe end position for the next module for the current state
@@ -133,24 +94,23 @@ public abstract class DynamicModel<S extends SimulationState<S>>
     protected abstract Matrix4f computeEnd(S state, PoseStack poseStack);
 
     /**
-     * The actual render call.
-     * seperated from physics update to allow for async physics updates
+     * render the State s. do NOT modify any physics information of the state.
+     * visual information might be computed and saved in the state too.
+     * this information
      */
-    protected abstract void renderDynamic(
-            RenderContext context,
-            Vector3f start,
-            Matrix4f end,
-            S state);
+    protected abstract void renderDynamic(RenderContext context, Vector3f start, Matrix4f end, S state);
 
-    @Override
-    public boolean hasAnimatedModuleMatrix() {
+    @Override public boolean hasAnimatedModuleMatrix() {
         return true;
     }
 
-    @Override
-    public Matrix4f subModuleMatrix(RenderContext context) {
+    /*
+    @Override public Matrix4f individualSubModuleMatrix(RenderContext context) {
         S state = getState(context);
+        //TODO:different submodule way to attach different subModuleMatrices to different submodules.
         return computeEnd(state, context.matrices());
     }
+
+     */
 }
 

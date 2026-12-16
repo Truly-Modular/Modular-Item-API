@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,7 +28,7 @@ import java.util.*;
 
 /**
  * The `MiningLevelProperty` class defines the property for controlling mining speed and levels of tools.
- * This property allows for detailed control over how tools interact with different blocks, including mining speed adjustments and block compatibility rules.
+ * This property allows for detailed control over how tools interact with different allowed, including mining speed adjustments and block compatibility rules.
  *
  * @header Mining Level Property
  * @path /data_types/properties/mining/mining
@@ -39,8 +40,8 @@ import java.util.*;
  * @description_end
  * @path /data_types/properties/mining/mining_level
  * @data mining_rules:
- * @data `blocks`: List of blocks that the tool can mine.
- * @data `block_list | blacklist_tag`: List of blocks that the tool cannot mine.
+ * @data `allowed`: List of blocks that the tool can mine.
+ * @data `forbidden`: List of blocks that the tool cannot mine.
  * @data `speed`: A resolvable value that determines the mining speed for the tool.
  * @data `correctForDrops`: Optional boolean indicating whether the tool is correct for drops.
  * @data `useMaterial`: Boolean indicating if material properties should affect mining rules.
@@ -60,6 +61,12 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
         property = this;
         ModularItemCache.setSupplier(CACHEKEY, this::asComponent);
         ModularItemCache.setSupplier(CACHEKEY_SPEED, (stack) -> new Reference2FloatOpenHashMap<Block>());
+        miningCapabilities.put("pickaxe", BlockTags.MINEABLE_WITH_PICKAXE);
+        miningCapabilities.put("axe", BlockTags.MINEABLE_WITH_AXE);
+        miningCapabilities.put("hoe", BlockTags.MINEABLE_WITH_HOE);
+        miningCapabilities.put("shovel", BlockTags.MINEABLE_WITH_SHOVEL);
+        miningCapabilities.put("sword", BlockTags.SWORD_EFFICIENT);
+
     }
 
 
@@ -132,7 +139,7 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
         return true;
     }
 
-    public record MiningRule(List<HolderSet<Block>> blocks, List<HolderSet<Block>> blacklist,
+    public record MiningRule(List<HolderSet<Block>> allowed, List<HolderSet<Block>> forbidden,
                              DoubleOperationResolvable speed,
                              Optional<Boolean> correctForDrops, boolean useMaterial,
                              List<Material> respectMaterialBlacklists) {
@@ -142,12 +149,12 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
                                     .homogeneousList(Registries.BLOCK)
                                     .listOf()
                                     .optionalFieldOf("allowed", List.of())
-                                    .forGetter(MiningRule::blocks),
+                                    .forGetter(MiningRule::allowed),
                             RegistryCodecs
                                     .homogeneousList(Registries.BLOCK)
                                     .listOf()
                                     .optionalFieldOf("forbidden", List.of())
-                                    .forGetter(MiningRule::blacklist),
+                                    .forGetter(MiningRule::forbidden),
                             DoubleOperationResolvable.CODEC
                                     .optionalFieldOf("speed", new DoubleOperationResolvable(1))
                                     .forGetter(MiningRule::speed),
@@ -163,8 +170,8 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
         });
 
         public static MiningRule merge(MiningRule left, MiningRule right, MergeType mergeType) {
-            List<HolderSet<Block>> blocks = MergeAble.mergeList(left.blocks(), right.blocks(), mergeType);
-            List<HolderSet<Block>> blacklist = MergeAble.mergeList(left.blacklist(), right.blacklist(), mergeType);
+            List<HolderSet<Block>> blocks = MergeAble.mergeList(left.allowed(), right.allowed(), mergeType);
+            List<HolderSet<Block>> blacklist = MergeAble.mergeList(left.forbidden(), right.forbidden(), mergeType);
             List<Material> mergedMaterials = MergeAble.mergeList(left.respectMaterialBlacklists(), right.respectMaterialBlacklists(), mergeType);
             DoubleOperationResolvable merged = left.speed().merge(right.speed(), mergeType);
             Optional<Boolean> mergedBoolean = Optional.empty();
@@ -180,13 +187,13 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
         public boolean isCorrectForDropFast(BlockState state) {
             boolean isValid = false;
             Holder<Block> block = state.getBlock().arch$holder();
-            for (HolderSet<Block> set : blocks()) {
+            for (HolderSet<Block> set : allowed()) {
                 if (set.contains(block)) {
                     isValid = true;
                 }
             }
             if (isValid) {
-                for (HolderSet<Block> set : blacklist()) {
+                for (HolderSet<Block> set : forbidden()) {
                     if (set.contains(block)) {
                         isValid = false;
                     }
@@ -198,14 +205,14 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
         public float getSpeed(BlockState state) {
             boolean isValid = false;
             Holder<Block> block = state.getBlock().arch$holder();
-            for (HolderSet<Block> set : blocks()) {
+            for (HolderSet<Block> set : allowed()) {
                 if (set.contains(block)) {
                     isValid = true;
                     break;
                 }
             }
             if (isValid) {
-                for (HolderSet<Block> set : blacklist()) {
+                for (HolderSet<Block> set : forbidden()) {
                     if (set.contains(block)) {
                         isValid = false;
                         break;
@@ -219,7 +226,7 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
         }
 
         public MiningRule initialize(ModuleInstance moduleInstance) {
-            List<HolderSet<Block>> blockBlackList = new ArrayList<>(blacklist().stream().toList());
+            List<HolderSet<Block>> blockBlackList = new ArrayList<>(forbidden().stream().toList());
             Optional<Boolean> correctForDrops = correctForDrops();
             List<Material> mergedMaterials = new ArrayList<>(this.respectMaterialBlacklists());
             if (useMaterial()) {
@@ -228,7 +235,7 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
                     mergedMaterials.add(material);
                 }
             }
-            return new MiningRule(blocks().stream().toList(), blockBlackList, speed().initialize(moduleInstance), correctForDrops, useMaterial(), mergedMaterials);
+            return new MiningRule(allowed().stream().toList(), blockBlackList, speed().initialize(moduleInstance), correctForDrops, useMaterial(), mergedMaterials);
         }
 
         public List<Tool.Rule> asRules() {
@@ -237,9 +244,9 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
                 speedEvaluated = 1.0f;
             }
             if (useMaterial()) {
-                List<Holder<Block>> canDropBlocks = toList(blocks());
+                List<Holder<Block>> canDropBlocks = toList(allowed());
                 if (!canDropBlocks.isEmpty()) {
-                    toList(blacklist())
+                    toList(forbidden())
                             .stream()
                             .map(Holder::value)
                             .distinct()
@@ -275,9 +282,9 @@ public class MiningLevelProperty extends CodecProperty<Map<String, MiningLevelPr
                 return List.of(mineAndDrop, overrideSpeed);
             }
             List<Holder<Block>> canDropBlocks = new ArrayList<>();
-            blocks.forEach(set -> set.forEach(canDropBlocks::add));
+            allowed.forEach(set -> set.forEach(canDropBlocks::add));
             List<Holder<Block>> forbiddenBlocks = new ArrayList<>();
-            blacklist.forEach(set -> set.forEach(canDropBlocks::add));
+            forbidden.forEach(set -> set.forEach(forbiddenBlocks::add));
             return List.of(
                     new Tool.Rule(HolderSet.direct(forbiddenBlocks), Optional.of(speedEvaluated), Optional.of(false)),
                     new Tool.Rule(HolderSet.direct(canDropBlocks), Optional.of(speedEvaluated), correctForDrops())

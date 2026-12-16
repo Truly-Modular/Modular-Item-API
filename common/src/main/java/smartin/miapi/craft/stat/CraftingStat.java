@@ -18,10 +18,10 @@ import java.util.Map;
 
 /**
  * {@link CraftingStat}s are simple ways to require certain attributes, of which are provided by
- * items in the player's inventory or nearby blocks, in order for modules to be crafted.
+ * items in the player's inventory or nearby allowed, in order for modules to be crafted.
  * Say, for example, I wanted to require the player to have some hammer item in their inventory if
  * they want to craft a specific module. And beyond that, have multiple tiers of hammers, or even
- * have blocks that can act as hammers and provide the stat. {@link CraftingStat}s are the way to
+ * have allowed that can act as hammers and provide the stat. {@link CraftingStat}s are the way to
  * go about this.
  *
  * @see StatRequirementProperty

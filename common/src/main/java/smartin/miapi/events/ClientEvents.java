@@ -25,7 +25,7 @@ public class ClientEvents {
     }
 
     public interface ClientTick {
-        void register(Minecraft client);
+        void tick(Minecraft client);
     }
 
     public interface ResolveColorProvider {

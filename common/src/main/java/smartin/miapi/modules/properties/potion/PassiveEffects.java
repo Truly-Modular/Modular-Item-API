@@ -25,7 +25,8 @@ public class PassiveEffects extends CodecProperty<List<PossibleEffect>> {
     public static final EntityCacheSystem.EquipmentEntityCache<List<PossibleEffect>> CACHE =
             new EntityCacheSystem.EquipmentEntityCache<>(KEY, item -> property.getData(item.itemStack()).orElse(null));
     public static int potionSeconds = 10;
-    //public static EquipmentEffects<List<PossibleEffect>> effect = EquipmentEffect.register(KEY,(equipedItems->getAllPassiveEffects(equipedItems));
+    public static int refreshBeforeEnd = 5;
+    //public static EquipmentEffects<List<PossibleEffect>> effect = EquipmentEffect.tick(KEY,(equipedItems->getAllPassiveEffects(equipedItems));
 
     protected PassiveEffects() {
         super(CODEC);
@@ -65,7 +66,7 @@ public class PassiveEffects extends CodecProperty<List<PossibleEffect>> {
             PossibleEffect effect = e.initialize(e, module);
             effect = new PossibleEffect(
                     effect.potion(), effect.amplifier(),
-                    new DoubleOperationResolvable(20 * (potionSeconds + 1)), effect.ambient(),
+                    new DoubleOperationResolvable(20 * (potionSeconds + refreshBeforeEnd+effect.duration().getValue())), effect.ambient(),
                     effect.showParticle(), effect.showIcon(),
                     effect.probability(), effect.targetSelf(),
                     effect.group());

@@ -42,7 +42,7 @@ import java.util.Optional;
  * These parameters control the bounds, mining level, tier, hardness, and flexibility
  * factors that influence the selection of substitute materials.
  * Additionally, the function can filter materials using
- * a whitelist or blacklist to limit or exclude certain materials from substitution.
+ * a whitelist or forbidden to limit or exclude certain materials from substitution.
  * This allows for very random items within the loot-pool that still retain roughly the same strength level
  * * Its full ID is ```"miapi:material_swap"```
  * @description_end
@@ -54,7 +54,7 @@ import java.util.Optional;
  * @data hardness_factor: An optional double (default = 1.0) that influences the selection of materials based on their hardness.
  * @data flexibility_factor: An optional (default = 1.0) double that adjusts material substitution based on flexibility values.
  * @data chance: An optional (default = 1.0) that sets the chance for a swap to occur in the first place.
- * @data blacklist: An optional list of Material IDs representing materials that cannot be substituted.
+ * @data forbidden: An optional list of Material IDs representing materials that cannot be substituted.
  * @data whitelist: An optional list of Material IDs, if set blocks all entries not on this list.
  */
 
@@ -90,7 +90,7 @@ public record MaterialSwapLootFunction(
                             .forGetter(c -> c.flexibilityFactor),
                     Codec.DOUBLE.fieldOf("chance").orElse(1.0)
                             .forGetter(c -> c.chance),
-                    Codec.list(ResourceLocation.CODEC).optionalFieldOf("blacklist")
+                    Codec.list(ResourceLocation.CODEC).optionalFieldOf("forbidden")
                             .forGetter(c -> c.blacklist),
                     Codec.list(ResourceLocation.CODEC).optionalFieldOf("whitelist")
                             .forGetter(c -> c.whitelist),

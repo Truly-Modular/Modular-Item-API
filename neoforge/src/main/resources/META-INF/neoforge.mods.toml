@@ -21,16 +21,40 @@ config = "miapi-common.mixins.json"
    versionRange="${neoforge_version_range}" #mandatory
    ordering="NONE"
    side="BOTH"
-[[dependencies.${mod_id}]] #optional
-   modId="nucleus_config" #mandatory
-   mandatory=true #mandatory
-   versionRange="[1.0.0,)" #mandatory
+[[dependencies.${mod_id}]]
+   modId="nucleus"
+   mandatory=true
+   versionRange="[1.0.0,)"
    ordering="AFTER"
    side="BOTH"
-[[dependencies.${mod_id}]] #optional
-   modId="nucleus_facet" #mandatory
-   mandatory=true #mandatory
-   versionRange="[1.0.0,)" #mandatory
+[[dependencies.${mod_id}]]
+   modId="nucleus_codec"
+   mandatory=true
+   versionRange="[1.0.0,)"
+   ordering="AFTER"
+   side="BOTH"
+[[dependencies.${mod_id}]]
+   modId="nucleus_config"
+   mandatory=true
+   versionRange="[1.0.0,)"
+   ordering="AFTER"
+   side="BOTH"
+[[dependencies.${mod_id}]]
+   modId="nucleus_facet"
+   mandatory=true
+   versionRange="[1.0.0,)"
+   ordering="AFTER"
+   side="BOTH"
+[[dependencies.${mod_id}]]
+   modId="nucleus_pose"
+   mandatory=true
+   versionRange="[1.0.0,)"
+   ordering="AFTER"
+   side="BOTH"
+[[dependencies.${mod_id}]]
+   modId="nucleus_trinket"
+   mandatory=true
+   versionRange="[1.0.0,)"
    ordering="AFTER"
    side="BOTH"
 [[dependencies.${mod_id}]] #optional

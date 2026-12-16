@@ -31,14 +31,14 @@ public class AbilityProperty extends CodecProperty<List<AbilityProperty.AbilityC
                 Object data = entry.getValue();
 
                 // Retrieve the ability's registry key
-                String abilityId = RegistryInventory.ITEM_USE_ABILITY_MIAPI_REGISTRY.findKey(ability).toString();
+                ResourceLocation abilityId = RegistryInventory.ITEM_USE_ABILITY_MIAPI_REGISTRY.findKey(ability);
                 if (abilityId == null) {
                     Miapi.LOGGER.error("Failed to encode ItemUseAbility: Ability not found in registry.");
                     continue;
                 }
 
                 // Encode ability ID
-                DataResult<T> keyResult = Codec.STRING.encode(abilityId, ops, ops.empty());
+                DataResult<T> keyResult = Codec.STRING.encode(abilityId.toString(), ops, ops.empty());
                 if (keyResult.error().isPresent()) {
                     Miapi.LOGGER.error("Failed to encode ItemUseAbility key: " + keyResult.error().get().message());
                     continue;

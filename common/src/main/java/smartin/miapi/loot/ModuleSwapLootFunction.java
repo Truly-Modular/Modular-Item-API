@@ -42,7 +42,7 @@ import java.util.*;
  * @description_end
  * @data material: An material ID to target a different material then found on the item. if none are set the most powerfull material on the item is chosen instead
  * @data chance: An optional (default = 1.0) that sets the chance for a swap to occur in the first place.
- * @data blacklist: An optional list of Module IDs representing modules that cannot be substituted.
+ * @data forbidden: An optional list of Module IDs representing modules that cannot be substituted.
  * @data whitelist: An optional list of Module IDs, if set blocks all entries not on this list.
  */
 
@@ -60,7 +60,7 @@ public record ModuleSwapLootFunction(
                             .forGetter(c -> c.material),
                     Codec.DOUBLE.fieldOf("chance").orElse(1.0)
                             .forGetter(c -> c.chance),
-                    Codec.list(ResourceLocation.CODEC).optionalFieldOf("blacklist")
+                    Codec.list(ResourceLocation.CODEC).optionalFieldOf("forbidden")
                             .forGetter(c -> c.blacklist),
                     Codec.list(ResourceLocation.CODEC).optionalFieldOf("whitelist")
                             .forGetter(c -> c.whitelist),

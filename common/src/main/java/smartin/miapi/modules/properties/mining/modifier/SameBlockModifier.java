@@ -21,7 +21,7 @@ import java.util.List;
  * @header Same Block modifier
  * @path /data_types/properties/mining/shape/modifier/same_block_modifier
  * @description_start
- * This modifier ensures that only blocks of the same type as the one being initially mined are processed. If the `requireSame` flag is set to true, the modifier will filter the list of blocks to only include those of the same type as the starting block. If set to false, all blocks in the list will be processed.
+ * This modifier ensures that only blocks of the same type as the one being initially mined are processed. If the `requireSame` flag is set to true, the modifier will filter the list of allowed to only include those of the same type as the starting block. If set to false, all allowed in the list will be processed.
  * @description_end
  * @data requireSame: A boolean flag indicating whether only blocks of the same type as the initial block should be mined.
  */

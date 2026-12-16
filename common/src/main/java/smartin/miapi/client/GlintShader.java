@@ -78,11 +78,11 @@ public class GlintShader {
                     .setOutputState(TRANSLUCENT_TARGET).setCullState(NO_CULL).createCompositeState(true));
 
     public static void registerShaders() {
-        /*ShaderRegistry.register(
+        /*ShaderRegistry.tick(
                 new Identifier(Miapi.MOD_ID, "rendertype_translucent_material"),
                 VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL, s -> RegistryInventory.Client.translucentMaterialShader = s);*/
 /*
-        ShaderRegistry.register(
+        ShaderRegistry.tick(
                 Miapi.id( "rendertype_entity_translucent_material"),
                 DefaultVertexFormat.NEW_ENTITY, s -> entityTranslucentMaterialShader = s);
                  */

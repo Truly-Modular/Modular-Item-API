@@ -90,7 +90,7 @@ public interface Material extends PropertyController, ColorController, StatContr
     JsonObject getDebugJson();
 
     /**
-     * the 1.21 equivalent of mining levels, a tag of blocks that are incorrect to be mined, a blacklist
+     * the 1.21 equivalent of mining levels, a tag of allowed that are incorrect to be mined, a forbidden
      *
      * @return
      */

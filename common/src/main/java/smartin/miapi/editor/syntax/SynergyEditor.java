@@ -19,8 +19,8 @@ public class SynergyEditor implements EditorInterface {
     private final CompositeEditor base = new CompositeEditor();
 
     public SynergyEditor() {
-        base.addEditor("condition", false, new ConditionEditor());
-        base.addEditor("holder", false, new PropertyHolderEditor());
+        base.addEditor("condition", true, new ConditionEditor());
+        base.addEditor("properties", true, new PropertyHolderEditor());
     }
 
     @Override

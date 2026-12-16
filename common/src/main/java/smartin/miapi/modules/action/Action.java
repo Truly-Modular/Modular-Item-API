@@ -6,17 +6,21 @@ import net.minecraft.resources.ResourceLocation;
 import smartin.miapi.Miapi;
 import smartin.miapi.modules.ModuleInstance;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public record Action(List<ActionPredicate> predicates, List<ActionEffect> effects) {
     public static Map<ResourceLocation, MapCodec<? extends ActionEffect>> ACTION_EFFECT_REGISTRY = new ConcurrentHashMap<>();
-    public static Codec<ActionEffect> ACTION_CODEC = ResourceLocation.CODEC.dispatch("type",
+    public static final Codec<? extends ActionEffect> ACTION_CODEC = Miapi.registryDispatch("type",
+            "action effect",
             ActionEffect::getType,
-            (id) -> ACTION_EFFECT_REGISTRY.get(id));
+            id->ACTION_EFFECT_REGISTRY.get(id));
 
     public static Map<ResourceLocation, MapCodec<? extends ActionPredicate>> ACTION_PREDICATE_REGISTRY = new ConcurrentHashMap<>();
-    public static Codec<ActionPredicate> ACTION_PREDICATE = ResourceLocation.CODEC.dispatch("type",
+    public static Codec<? extends ActionPredicate> ACTION_PREDICATE = Miapi.registryDispatch("type",
+            "action predicate",
             ActionPredicate::getType,
             (id) -> ACTION_PREDICATE_REGISTRY.get(id));
 

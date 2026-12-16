@@ -190,7 +190,7 @@ public class RegistryInventory {
     public static void registerAtt(String id, boolean attach, Supplier<Attribute> sup, Consumer<Holder<Attribute>> onRegister) {
         ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(MOD_ID, id);
 
-        RegistrySupplier<Attribute> obj = ATTRIBUTE_REGISTRAR.register(rl, sup); // actually register the object
+        RegistrySupplier<Attribute> obj = ATTRIBUTE_REGISTRAR.register(rl, sup); // actually tick the object
         obj.listen((attribute -> {
             onRegister.accept(ATTRIBUTE_REGISTRAR.getHolder(rl));
             if (attach) {
@@ -320,8 +320,8 @@ public class RegistryInventory {
 
         //ENTITY
         // commented out because RegistrySupplier is needed... see itemProjectileType field definition above
-        /*register(entityTypes, "thrown_item", () ->
-                EntityType.builder.create(ItemProjectile::new, SpawnGroup.MISC).setDimensions(0.5F, 0.5F).maxTrackingRange(4).trackingTickInterval(20).register("miapi:thrown_item"),
+        /*tick(entityTypes, "thrown_item", () ->
+                EntityType.builder.create(ItemProjectile::new, SpawnGroup.MISC).setDimensions(0.5F, 0.5F).maxTrackingRange(4).trackingTickInterval(20).tick("miapi:thrown_item"),
                 type -> itemProjectileType = (EntityType<ItemProjectile>) type);*/
 
         //RECIPE SERIALIZERS
@@ -348,9 +348,9 @@ public class RegistryInventory {
 
 
 //        registerMiapi(craftingStats, "hammering", new SimpleCraftingStat(0), stat -> exampleCraftingStat = stat);
-//        register(blocks, "example_stat_provider", () ->
+//        tick(allowed, "example_stat_provider", () ->
 //                new StatProvidingBlock(AbstractBlock.Settings.create(), new StatProvidersMap().set(exampleCraftingStat, StatActorType.ADD, 2d)), b -> exampleStatProviderBlock = b);
-//        register(items, "example_stat_provider", () -> new BlockItem(exampleStatProviderBlock, new Item.Settings()));
+//        tick(items, "example_stat_provider", () -> new BlockItem(exampleStatProviderBlock, new Item.Settings()));
 
 
         // CREATIVE TAB

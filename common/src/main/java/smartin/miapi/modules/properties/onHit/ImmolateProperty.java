@@ -12,8 +12,10 @@ import smartin.miapi.modules.properties.util.DoubleProperty;
 /**
  * @header Immolate Property
  * @path /data_types/properties/on_hit/immolate
- * @description_start Increases Damage to target on fire.
- * Decreases Damage while self on fire.
+ * @description_start
+ * Increases Damage to target on fire.
+ * Increases Damage while on fire.
+ * Decreases incomming Damage while self on fire if on armor.
  * @description_end
  * @data value:
  */

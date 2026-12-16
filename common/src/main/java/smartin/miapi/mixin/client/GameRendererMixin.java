@@ -19,7 +19,7 @@ public class GameRendererMixin {
             at = @At("HEAD")
     )
     private void miapi$startFramer(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-        ClientEvents.CLIENT_RENDER_TICK.invoker().register(Minecraft.getInstance());
+        ClientEvents.CLIENT_RENDER_TICK.invoker().tick(Minecraft.getInstance());
     }
 
 

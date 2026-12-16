@@ -133,4 +133,6 @@ public class ArmorModelManager {
     public interface ArmorPart {
         String apply(PoseStack matrixStack, EquipmentSlot equipmentSlot, LivingEntity livingEntity, HumanoidModel<?> model, EntityModel entityModel);
     }
+
+
 }

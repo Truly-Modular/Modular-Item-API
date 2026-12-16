@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 import smartin.miapi.mixin.item.HoeItemAccessor;
 import smartin.miapi.modules.abilities.util.ToolAbilities;
 
@@ -34,8 +35,12 @@ public class HoeAbility extends ToolAbilities {
             Predicate<UseOnContext> predicate = pair.getFirst();
             Consumer<UseOnContext> consumer = pair.getSecond();
             if (predicate.test(context)) {
-                Player playerEntity = context.getPlayer();
-                world.playSound(playerEntity, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                @Nullable Player playerEntity = context.getPlayer();
+                if(playerEntity!=null){
+                    world.playSound(playerEntity, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }else{
+                    world.playLocalSound(blockPos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                }
                 if (!world.isClientSide) {
                     consumer.accept(context);
                     if (playerEntity != null) {

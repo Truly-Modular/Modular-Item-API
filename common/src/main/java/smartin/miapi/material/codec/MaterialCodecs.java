@@ -34,7 +34,7 @@ public final class MaterialCodecs {
      * Complex form: { "type": "modid:material", ... }
      * Dispatches to the material's MapCodec.
      */
-    private static final Codec<Material> COMPLEX = Codec.STRING.dispatch("type", material -> material.getID().toString(), id -> {
+    private static final Codec<Material> COMPLEX_OLD = Codec.STRING.dispatch("type", material -> material.getID().toString(), id -> {
         Material base = MaterialProperty.MATERIAL_REGISTRY.get(id);
         if (base == null) {
             throw new IllegalArgumentException("Unknown material type: " + id);
@@ -42,6 +42,22 @@ public final class MaterialCodecs {
 
         return base.codec().orElseThrow(() -> new IllegalStateException("Material " + id + " does not define a codec"));
     });
+
+    private static final Codec<Material> COMPLEX = Miapi.ID_CODEC.partialDispatch(
+            "type",
+            id -> DataResult.success(id.getID()),
+            id -> {
+                Material material = MaterialProperty.MATERIAL_REGISTRY.get(id);
+                if (material == null) {
+                    return DataResult.error(() -> "Unknown Material '" + id + "'");
+                }
+                if (material.codec().isEmpty()) {
+                    return DataResult.error(() -> "Material has no set Codec!'" + id + "'");
+                }
+                //return DataResult.success(material.codec().get());
+                return null;
+            }
+    );
 
     private static final Codec<Material> DECODE = Codec.withAlternative(SIMPLE, COMPLEX);
 

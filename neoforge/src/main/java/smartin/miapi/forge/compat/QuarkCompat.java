@@ -4,7 +4,7 @@ public class QuarkCompat {
 
     public static void setup() {
         /*
-        GlintProperty.GLINT_RESOLVE.register(new GlintProperty.GlintGetter() {
+        GlintProperty.GLINT_RESOLVE.tick(new GlintProperty.GlintGetter() {
             @Override
             public EventResult get(ItemStack itemStack, ItemModule.ModuleInstance moduleInstance, AtomicReference<GlintProperty.GlintSettings> currentSettings) {
                 RuneColor runeColor = ColorRunesModule.getStackColor(itemStack);

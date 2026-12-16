@@ -107,7 +107,7 @@ public class EntityDamageSystem {
     }
 
     /**
-     * implement and register this under {@link EntityDamageSystem#REGISTRY}.
+     * implement and tick this under {@link EntityDamageSystem#REGISTRY}.
      * each registered effect has a individual invulnerability timer.
      */
     public interface AdditionalDamageEffect {

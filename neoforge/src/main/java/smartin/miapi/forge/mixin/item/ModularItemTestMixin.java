@@ -23,7 +23,6 @@ import smartin.miapi.item.modular.items.bows.ModularBow;
 import smartin.miapi.item.modular.items.bows.ModularCrossbow;
 import smartin.miapi.item.modular.items.shield.ModularNonVanillaShield;
 import smartin.miapi.item.modular.items.shield.ModularVanillaShield;
-import smartin.miapi.item.modular.items.shield.TowerShieldComponent;
 import smartin.miapi.item.modular.items.tools.*;
 import smartin.miapi.modules.abilities.toolabilities.AxeAbility;
 import smartin.miapi.modules.abilities.toolabilities.HoeAbility;
@@ -52,7 +51,6 @@ import java.util.function.Predicate;
 
                 ModularNonVanillaShield.class,
                 ModularVanillaShield.class,
-                TowerShieldComponent.class,
 
                 ModularAxe.class,
                 ModularHoe.class,

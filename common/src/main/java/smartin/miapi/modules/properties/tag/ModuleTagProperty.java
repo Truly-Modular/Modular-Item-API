@@ -73,28 +73,28 @@ public class ModuleTagProperty extends CodecProperty<List<String>> {
         List<String> tags = new ArrayList<>(property.getData(itemStack).orElse(new ArrayList<>()));
         tags.addAll(ModuleTagLegacyProperty.getTags(itemStack));
         tags.addAll(ModuleTagMaterialLegacyProperty.getTags(itemStack));
-        return tags;
+        return tags.stream().distinct().toList();
     }
 
     public static List<String> getTags(ModuleInstance instance) {
         List<String> tags = new ArrayList<>(property.getData(instance).orElse(new ArrayList<>()));
         tags.addAll(ModuleTagLegacyProperty.getTags(instance));
         tags.addAll(ModuleTagMaterialLegacyProperty.getTags(instance));
-        return tags;
+        return tags.stream().distinct().toList();
     }
 
     public static List<String> getTags(ItemModule module) {
         List<String> tags = new ArrayList<>(property.getData(module).orElse(new ArrayList<>()));
         tags.addAll(ModuleTagLegacyProperty.getTags(module));
         tags.addAll(ModuleTagMaterialLegacyProperty.getTags(module));
-        return tags;
+        return tags.stream().distinct().toList();
     }
 
     public static List<String> getTags(Map<ModuleProperty<?>, Object> properties) {
         List<String> tags = new ArrayList<>(getTags(properties, ModuleTagProperty.property));
         tags.addAll(getTags(properties, ModuleTagLegacyProperty.property));
         tags.addAll(getTags(properties, ModuleTagMaterialLegacyProperty.property));
-        return tags;
+        return tags.stream().distinct().toList();
     }
 
     public static List<String> getTags(Map<ModuleProperty<?>, Object> properties, CodecProperty<List<String>> property) {

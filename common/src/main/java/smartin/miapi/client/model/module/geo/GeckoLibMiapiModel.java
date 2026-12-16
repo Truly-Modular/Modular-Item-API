@@ -35,7 +35,7 @@ public class GeckoLibMiapiModel implements MiapiModel {
                 context.light());
     }
 
-    public Matrix4f subModuleMatrix(RenderContext context) {
+    public Matrix4f individualSubModuleMatrix(RenderContext context) {
         if (attachSubmodelToBone) {
             Optional<GeoBone> bone = geoModel.getBone(attachedBone);
             return bone.get().getLocalSpaceMatrix();

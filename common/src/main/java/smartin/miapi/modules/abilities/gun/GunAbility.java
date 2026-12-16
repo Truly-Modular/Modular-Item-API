@@ -25,6 +25,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+/*
+unfinished work and currently abandoned.
+TODO:finish up and decide on sensible flexible gun mechanics
+ */
 public class GunAbility implements ItemUseAbility<GunAbility.GunAbilityContext> {
 
     @Override

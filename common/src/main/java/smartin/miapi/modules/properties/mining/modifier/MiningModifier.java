@@ -17,7 +17,7 @@ import java.util.List;
  * @header Mining Modifiers
  * @path /data_types/properties/mining/shape/modifier
  * @description_start
- * modifies the list of blocks to be mined after the shape is set.
+ * modifies the list of allowed to be mined after the shape is set.
  * @description_end
  */
 public interface MiningModifier extends InitializeAble<MiningModifier> {

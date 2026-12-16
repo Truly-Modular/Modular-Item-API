@@ -2,6 +2,7 @@ package smartin.miapi.modules.synergies;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.redpxnda.nucleus.util.Color;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -97,14 +98,25 @@ public class SynergyManager {
         protected ModuleCondition condition;
         protected PropertyHolder holder;
         protected ResourceLocation id;
+        protected ResourceLocation path;
 
         protected abstract ResourceLocation getType();
 
-        public abstract void register();
+        public void register(ResourceLocation path, boolean isClient) {
+            this.path = path;
+            holder.load(Miapi.id("synergy." + path.toLanguageKey()), isClient);
+        }
+
 
         public Map<ModuleProperty<?>, Object> apply(ModuleInstance moduleInstance, Map<ModuleProperty<?>, Object> properties) {
             if (condition.isAllowed(ConditionManager.moduleContext(moduleInstance, properties))) {
-                return holder.applyHolder(properties, Optional.of(Component.translatable("miapi.property.source.synergy")));
+                return holder.applyHolder(properties, Optional.of(
+                        Component.translatable("miapi.property.source.synergy",
+                                        Component.translatableWithFallback(
+                                                "miapi.synergy." + path.toLanguageKey(),
+                                                Component.translatable("miapi.property.source.synergy.unnamed").getString()))
+                                .withColor(Color.TEXT_DARK_GRAY.abgr())
+                ));
             }
             return properties;
         }

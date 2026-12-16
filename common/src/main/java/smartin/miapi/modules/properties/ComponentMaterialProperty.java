@@ -57,7 +57,7 @@ public class ComponentMaterialProperty extends CodecProperty<List<Composite>> im
                 var data = getData(itemStack).get();
                 itemStack.set(CompositeMaterial.COMPOSITE_MATERIAL_COMPONENT, CompositeMaterial.getFromComposites(data));
             } catch (RuntimeException e) {
-                Miapi.LOGGER.error("failure", e);
+                Miapi.LOGGER.error("failure to update component material correctly!", e);
             }
         }
     }

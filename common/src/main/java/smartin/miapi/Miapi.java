@@ -83,6 +83,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * The following docs are used for automatic wiki generation
@@ -112,6 +113,28 @@ public class Miapi {
     public static Codec<Boolean> FIXED_BOOL_CODEC = Codec.withAlternative(
             Codec.BOOL,
             Codec.INT.xmap(i -> i == 1, b -> (b ? 0 : 1)));
+
+    /**
+     * small registry codec helper with null check safety.
+     */
+    public static <T> Codec<T> registryDispatch(
+            String field,
+            String debugName,
+            Function<T, ResourceLocation> typeGetter,
+            Function<ResourceLocation, MapCodec<T>> getter) {
+
+        return Miapi.ID_CODEC.partialDispatch(
+                field,
+                type -> DataResult.success(typeGetter.apply(type)),
+                id -> {
+                    MapCodec<T> value = getter.apply(id);
+                    if (value == null) {
+                        return DataResult.error(() -> "Unknown registry entry for " + debugName + " '" + id + "'");
+                    }
+                    return DataResult.success(value);
+                }
+        );
+    }
 
     public static <T> Codec<List<T>> toListOrSimple(Codec<T> base) {
         return Codec.withAlternative(Codec.list(base), base, List::of);
@@ -167,7 +190,7 @@ public class Miapi {
         CodecBehavior.registerClass(InventoryFeatureType.FeatureSet.class, InventoryFeatureType.FeatureSet.CODEC);
         CodecBehavior.registerClass(ItemStack.class, ItemStack.CODEC);
 
-        //RegistryInventory.LOADABLE_DATAPACK_REGISTRY.register(Miapi.id("extendo"), new DatapackHolder(Component.literal("extendo"), false));
+        //RegistryInventory.LOADABLE_DATAPACK_REGISTRY.tick(Miapi.id("extendo"), new DatapackHolder(Component.literal("extendo"), false));
 
 
         //ItemStackAccessor.setCODEC(ModuleInstance.registrySavingCodec(ItemStackAccessor.getCODEC(), (i, registryAccess) ->

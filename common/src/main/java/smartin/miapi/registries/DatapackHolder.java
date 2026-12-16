@@ -14,7 +14,7 @@ import java.nio.file.Path;
  * a common abstraction.
  * it works automaticly for stuff in resource/resourcepacks
  * (works for resource packs and not just datapacks.
- * register mod at {@link smartin.miapi.datapack.ReloadEvents#MOD_IDS_TO_SCAN} to be scanned for viable datapacks.
+ * tick mod at {@link smartin.miapi.datapack.ReloadEvents#MOD_IDS_TO_SCAN} to be scanned for viable datapacks.
  * needs to be registered prior to datapack loading.
  */
 public record DatapackHolder(Component forgeName, boolean defaultEnabled) {
