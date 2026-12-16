@@ -45,7 +45,7 @@ public class CraftingScreenHandler extends AbstractContainerMenu implements Craf
     private static final String PACKET_ID = ":crafting_packet_";
     public Container inventory;
     public Inventory playerInventory;
-    public @Nullable ModularWorkBenchEntity blockEntity;
+    public ModularWorkBenchEntity blockEntity;
     public final ContainerData delegate;
     private final String packetID;
     public final String editPacketID;
@@ -82,7 +82,7 @@ public class CraftingScreenHandler extends AbstractContainerMenu implements Craf
      * @param playerInventory the player's inventory
      * @param context         the context of the screen
      */
-    public CraftingScreenHandler(int syncId, Inventory playerInventory, @Nullable ModularWorkBenchEntity benchEntity, ContainerLevelAccess context, ContainerData delegate) {
+    public CraftingScreenHandler(int syncId, Inventory playerInventory, ModularWorkBenchEntity benchEntity, ContainerLevelAccess context, ContainerData delegate) {
         super(RegistryInventory.craftingScreenHandler, syncId);
         packetID = Miapi.MOD_ID + PACKET_ID + playerInventory.player.getStringUUID() + "_" + syncId;
         editPacketID = Miapi.MOD_ID + PACKET_ID + "_edit_" + playerInventory.player.getStringUUID() + "_" + syncId;
@@ -220,6 +220,11 @@ public class CraftingScreenHandler extends AbstractContainerMenu implements Craf
             });
         }
         this.addDataSlots(delegate);
+        context.execute((level, pos) -> {
+            if(level.getBlockEntity(pos) instanceof ModularWorkBenchEntity entity) {
+                this.blockEntity = entity;
+            }
+        });
     }
 
     public void handleEditPacket(FriendlyByteBuf buffer, Player player) {

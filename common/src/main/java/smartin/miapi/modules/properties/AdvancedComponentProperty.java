@@ -128,7 +128,7 @@ public class AdvancedComponentProperty extends CodecProperty<Map<ResourceLocatio
                 Miapi.LOGGER.error("raw data " + compData);
             }
         }));
-        updateComponent(crafting, bench.getWorkbenchLevel().registryAccess());
+        updateComponent(crafting, bench == null ? null : bench.getWorkbenchLevel().registryAccess());
         return crafting;
     }
 

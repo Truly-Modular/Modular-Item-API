@@ -189,7 +189,6 @@ public class MiapiEvents {
 
     public interface LivingEntityXpAdjust {
         EventResult death(LivingEntity livingEntity, MutableFloat xp);
-
     }
 
     public interface LivingEntityAttributeBuild {

@@ -39,6 +39,10 @@ public class ComponentProperty extends CodecProperty<Map<ResourceLocation, JsonE
 
     @Override
     public void updateComponent(ItemStack itemStack, @Nullable RegistryAccess registryAccess) {
+        applyComponent(itemStack);
+    }
+
+    private void applyComponent(ItemStack itemStack) {
         getData(itemStack).ifPresent(map -> {
             map.forEach((id, json) -> {
                 try {
@@ -129,7 +133,7 @@ public class ComponentProperty extends CodecProperty<Map<ResourceLocation, JsonE
                 }
             });
         });
-        updateComponent(crafting, bench.getWorkbenchLevel().registryAccess());
+        applyComponent(crafting);
         return crafting;
     }
 

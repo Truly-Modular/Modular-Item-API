@@ -45,7 +45,7 @@ public class CraftAction {
     public final Level level;
     public final List<String> slotLocation = new ArrayList<>();
     private ItemStack old;
-    private final IModularWorkbench blockEntity;
+    private final IModularWorkbench modularWorkbench;
     private Container linkedInventory;
     private int inventoryOffset;
     public Map<ResourceLocation, JsonElement> data = new ConcurrentHashMap<>();
@@ -77,7 +77,7 @@ public class CraftAction {
         slotLocation.addAll(slot.getAsLocation());
         this.player = player;
         this.level = player.level();
-        this.blockEntity = bench;
+        this.modularWorkbench = bench;
         this.data = data;
     }
 
@@ -111,10 +111,10 @@ public class CraftAction {
             }
         }
         player = findPlayer;
-        blockEntity = bench;
+        modularWorkbench = bench;
         if (findLevel == null) {
-            if (blockEntity != null) {
-                findLevel = blockEntity.getWorkbenchLevel();
+            if (modularWorkbench != null) {
+                findLevel = modularWorkbench.getWorkbenchLevel();
             }
         }
 
@@ -176,7 +176,7 @@ public class CraftAction {
         AtomicBoolean test = new AtomicBoolean(true);
         forEachCraftingProperty(crafted, (guiCraftingProperty, module, inventory, start, end, buffer) -> {
             if (test.get()) {
-                test.set(guiCraftingProperty.canPerform(old, crafted, blockEntity, player, this, toAdd, inventory, buffer, (c) -> {
+                test.set(guiCraftingProperty.canPerform(old, crafted, modularWorkbench, player, this, toAdd, inventory, buffer, (c) -> {
 
                 }));
             }
@@ -194,7 +194,7 @@ public class CraftAction {
         ItemStack crafted = getPreview();
         AtomicBoolean test = new AtomicBoolean(true);
         forEachCraftingProperty(crafted, (guiCraftingProperty, module, inventory, start, end, dataMap) -> {
-            boolean result = guiCraftingProperty.canPerform(old, crafted, blockEntity, player, this, toAdd, inventory, dataMap, failReasons::add);
+            boolean result = guiCraftingProperty.canPerform(old, crafted, modularWorkbench, player, this, toAdd, inventory, dataMap, failReasons::add);
             if (test.get()) test.set(result);
         });
         return Pair.of(test.get(), failReasons);
@@ -244,7 +244,7 @@ public class CraftAction {
                     old,
                     craftingStack[0],
                     player,
-                    blockEntity,
+                    modularWorkbench,
                     this,
                     toAdd,
                     inventory,
@@ -350,7 +350,7 @@ public class CraftAction {
                         old,
                         craftingStack.get(),
                         player,
-                        blockEntity,
+                        modularWorkbench,
                         this,
                         toAdd,
                         inventory,

@@ -108,7 +108,7 @@ public interface CraftingProperty {
      * @param data        a map including Data send from the Client for additional Craftinginfo
      * @return the previewStack Itemstack
      */
-    ItemStack preview(ItemStack old, ItemStack crafting, Player player, IModularWorkbench bench, CraftAction craftAction, ItemModule module, List<ItemStack> inventory, Map<ResourceLocation, JsonElement> data);
+    ItemStack preview(ItemStack old, ItemStack crafting, Player player, @Nullable IModularWorkbench bench, CraftAction craftAction, ItemModule module, List<ItemStack> inventory, Map<ResourceLocation, JsonElement> data);
 
     /**
      * the actual CraftAction
@@ -123,7 +123,7 @@ public interface CraftingProperty {
      * @param data        a map including Data send from the Client for additional Craftinginfo
      * @return a List of Itemstacks, first is the CraftedItem, followed by a List of Itemstacks to replace Inventory slots registered by {@link #getSlotPositions()}
      */
-    default List<ItemStack> performCraftAction(ItemStack old, ItemStack crafting, Player player, IModularWorkbench bench, CraftAction craftAction, ItemModule module, List<ItemStack> inventory, Map<ResourceLocation, JsonElement> data) {
+    default List<ItemStack> performCraftAction(ItemStack old, ItemStack crafting, Player player, @Nullable IModularWorkbench bench, CraftAction craftAction, ItemModule module, List<ItemStack> inventory, Map<ResourceLocation, JsonElement> data) {
         List<ItemStack> stacks = new ArrayList<>();
         stacks.add(this.preview(old, crafting, player, bench, craftAction, module, inventory, data));
         stacks.addAll(inventory);

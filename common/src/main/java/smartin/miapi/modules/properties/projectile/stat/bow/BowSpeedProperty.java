@@ -25,10 +25,8 @@ public class BowSpeedProperty extends BowStatProperty {
         if (property.isPresent(itemStack)) {
             double speed = property.getData(itemStack).map(DoubleOperationResolvable::getValue).orElse(0.0);
             if (speed < 0) {
-                //when positive, every 100% half the divergence
                 return (2.0 - Math.pow(0.5, -speed / 100.0)) * baseValue;
             } else {
-                //when negative, every 100% increase by 1%
                 return (speed * 0.01 + 1) * baseValue;
             }
         } else {
