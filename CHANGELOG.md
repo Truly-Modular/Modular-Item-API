@@ -5,3 +5,5 @@
 - Projectile Damage now works on bows and is properly
 ### Fixes
 - fixed rare crash during crafting
+- fixed Fast Render not working and falling back on slower rendering
+- fixed Shaders making items red when bright
