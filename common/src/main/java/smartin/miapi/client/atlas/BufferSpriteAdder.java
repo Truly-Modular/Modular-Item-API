@@ -11,14 +11,15 @@ import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceMetadata;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import smartin.miapi.Miapi;
+import smartin.miapi.client.MiapiClient;
 import smartin.miapi.client.renderer.NativeImageGetter;
 import smartin.miapi.config.MiapiConfig;
 import smartin.miapi.events.MiapiEvents;
 import smartin.miapi.material.codec.CodecMaterial;
 import smartin.miapi.mixin.client.SpriteContentsAccessor;
-import smartin.miapi.mixin.client.SpriteSourcesAccessor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,6 @@ import java.util.List;
  */
 public class BufferSpriteAdder implements SpriteSource {
     public static MapCodec<? extends SpriteSource> CODEC = AutoCodec.of(BufferSpriteAdder.class);
-    public static SpriteSourceType TYPE = SpriteSourcesAccessor.callMiapiRegister("miapi_runtime", CODEC);
 
     @Override
     public void run(ResourceManager resourceManager, Output output) {
@@ -107,7 +107,7 @@ public class BufferSpriteAdder implements SpriteSource {
     }
 
     @Override
-    public SpriteSourceType type() {
-        return TYPE;
+    public @NotNull SpriteSourceType type() {
+        return MiapiClient.TYPE;
     }
 }

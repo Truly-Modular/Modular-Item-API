@@ -105,7 +105,7 @@ public class MiapiItemModel implements MiapiModel {
                 entity,
                 hasFoil,
                 light,
-                0);
+                overlay);
         if (!(isRayCasting && debugRayCast)) {
             data.model.render(context);
         }

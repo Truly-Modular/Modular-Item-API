@@ -24,6 +24,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -39,6 +40,7 @@ import net.minecraft.world.item.Item;
 import smartin.miapi.Miapi;
 import smartin.miapi.blocks.ModularWorkBenchRenderer;
 import smartin.miapi.blueprint.BlueprintManager;
+import smartin.miapi.client.atlas.BufferSpriteAdder;
 import smartin.miapi.client.atlas.MaterialAtlasManager;
 import smartin.miapi.client.atlas.MaterialSpriteManager;
 import smartin.miapi.client.gui.crafting.CraftingScreen;
@@ -62,6 +64,7 @@ import smartin.miapi.material.MaterialIcons;
 import smartin.miapi.material.MaterialProperty;
 import smartin.miapi.material.base.Material;
 import smartin.miapi.material.palette.MaterialRenderControllers;
+import smartin.miapi.mixin.client.SpriteSourcesAccessor;
 import smartin.miapi.modules.MiapiPermissions;
 import smartin.miapi.modules.abilities.key.ClientKeybinding;
 import smartin.miapi.modules.abilities.key.handler.KeybindHandlerTypes;
@@ -105,6 +108,7 @@ public class MiapiClient {
     public static boolean isClientLoaded = false;
     public static final KeyMapping HOVER_DETAIL_BINDING = KEY_BINDINGS.register("miapi:hover_detail", new KeyMapping("miapi.gui.item_detail", InputConstants.KEY_I, "miapi.keybinds"));
     public static final KeyMapping HOVER_COMPARE_BINDING = KEY_BINDINGS.register("miapi:hover_compare", new KeyMapping("miapi.gui.item_compare", InputConstants.KEY_C, "miapi.keybinds"));
+    public static SpriteSourceType TYPE = SpriteSourcesAccessor.callMiapiRegister("miapi_runtime", BufferSpriteAdder.CODEC);
 
     public static double currentTickFull() {
         double current = tick.get();
@@ -123,6 +127,7 @@ public class MiapiClient {
                 tick.addAndGet(1);
             }
             ClientKeybinding.clientTick(instance);
+            MaterialSpriteManager.tick();
         }));
         ClientEvents.CLIENT_RENDER_TICK.register(client -> DynamicModel.worldGravity());
         var config = ConfigManager.getConfigObject(Miapi.id("server"));

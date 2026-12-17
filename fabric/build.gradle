@@ -8,7 +8,11 @@ repositories {
     maven { url 'https://maven.shedaniel.me/' }
     maven { url 'https://maven.fabricmc.net/' }
     maven { url 'https://jitpack.io' }
-    maven { url 'https://maven.terraformersmc.com/' }
+    maven {
+        url 'https://maven.terraformersmc.com/'
+        content {
+        }
+    }
     maven { url 'https://maven.ladysnake.org/releases' }
     maven { url 'https://www.cursemaven.com' }
     maven {
@@ -121,6 +125,7 @@ dependencies {
     modApi(include("com.redpxnda.nucleus:nucleus-trinket-fabric:${rootProject.nucleus_trinket_version}"))
     compileOnly("foundry.imguimc:imguimc-fabric-${project.imguimc_version}")
     modLocalRuntime("com.redpxnda.nucleus:nucleus-editor-fabric:${rootProject.nucleus_editor_version}")
+
     //modLocalRuntime("foundry.imguimc:imguimc-fabric-${project.imguimc_version}")
 
     //modImplementation("io.wispforest:accessories-fabric:1.1.0-beta.7+1.21.1")
@@ -136,8 +141,11 @@ dependencies {
     modLocalRuntime files('libs/armory-local.jar')
 
 
-    //modLocalRuntime "maven.modrinth:sodium:mc1.20.1-0.5.3"
-    //modLocalRuntime"maven.modrinth:iris:1.6.10+1.20.1"
+    //modLocalRuntime "maven.modrinth:sodium:mc1.21.1-0.8.15-fabric"
+    //modLocalRuntime "maven.modrinth:iris:1.8.14-beta.1+1.21.1-fabric"
+    //modLocalRuntime "org.anarres:jcpp:1.4.14"
+    //modLocalRuntime "org.antlr:antlr4-runtime:4.13.1"
+    //modLocalRuntime "io.github.douira:glsl-transformer:2.0.2"
 
     if ("${rootProject.run_with_bettercombat}" == "true") {
         modLocalRuntime 'dev.kosmx.player-anim:player-animation-lib-fabric:2.0.0-alpha1+1.21'
