@@ -27,10 +27,8 @@ public class ProjectileSpeedProperty extends BowStatProperty {
         if (property.isPresent(itemStack)) {
             double speed = property.getData(itemStack).map(DoubleOperationResolvable::getValue).orElse(0.0);
             if (speed < 0) {
-                //when negative, every 100% half the divergence
                 return Math.pow(0.5, -speed / 100.0);
             } else {
-                //when postive, every 100% increase by 1%
                 return speed * 0.01 + 1;
             }
         } else {

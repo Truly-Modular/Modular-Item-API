@@ -1,14 +1,7 @@
-## v2.4.4 1.21)
+## v2.4.5 1.21)
 
 ### Additions
-- added CraftingEffect Property
-
 ### Changes
-- passive potion effect duration is now 11 + potion duration instead of fixed at 11
-
+- Projectile Damage now works on bows and is properly
 ### Fixes
-- fix allowing duplicate tags from different sources
-- fixed arrow dispenser behaviour
-- fixed multiple minor crashes
-- fixed composite and condition encoding
-- fixed editor not working + synergy debugging
+- fixed rare crash during crafting

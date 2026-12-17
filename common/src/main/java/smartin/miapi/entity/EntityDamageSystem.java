@@ -75,6 +75,9 @@ public class EntityDamageSystem {
     public static ItemStack getBowItemStack(DamageSource damageSource) {
         if (damageSource.getDirectEntity() instanceof Projectile projectile) {
             ItemStack bow = ((ProjectileWithBow) projectile).getBowItem();
+            if(bow != null && bow.isEmpty()) {
+                bow = projectile.getWeaponItem();
+            }
             if (bow != null && !bow.isEmpty()) {
                 return bow;
             }

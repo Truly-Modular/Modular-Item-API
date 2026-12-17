@@ -121,9 +121,7 @@ public class ItemProjectileEntity extends AbstractArrow {
 
     private void setup() {
         ItemStack projectileStack = this.entityData.get(THROWING_STACK);
-        this.setBaseDamage(
-                ProjectileDamageProperty.getDamage(projectileStack)
-        );
+        this.setBaseDamage(ProjectileDamageProperty.getDamage(projectileStack));
         if (projectileStack.getItem() instanceof ArrowItem) {
             this.setSpeedDamage(true);
         }

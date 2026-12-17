@@ -181,6 +181,8 @@
     "miapi.lore.draw_time.tooltip": "%ss Draw Time",
     "miapi.lore.bow.short": "🏹 %ss | ➤ %s | 🎯 %s [Shift]",
     "miapi.lore.bow.long": "🏹 Drawtime: %ss | ➤ Arrow Speed: %s | 🎯 Accuracy: %s",
+    "miapi.lore.bow.damage.short": "\uD83D\uDCA5 %s | 🏹 %ss | ➤ %s | 🎯 %s [Shift]",
+    "miapi.lore.bow.damage.long": "\uD83D\uDCA5 Damage: %s | 🏹 Drawtime: %ss | ➤ Arrow Speed: %s | 🎯 Accuracy: %s",
     "miapi.lore.projectile.short": "💥 %s | ➤ %s | 🎯 %s [Shift]",
     "miapi.lore.projectile.long": "💥 Damage: %s | ➤ Projectile Speed: %s | 🎯 Accuracy: %s",
     "miapi.lore.throw.short": "💥 %s | ➤ %s | 🎯 %s [Shift]",

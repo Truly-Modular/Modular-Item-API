@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import smartin.miapi.Miapi;
 import smartin.miapi.modules.properties.LoreProperty;
 import smartin.miapi.modules.properties.projectile.stat.BowStatProperty;
+import smartin.miapi.modules.properties.projectile.stat.projectile.ProjectileDamageProperty;
 
 import java.text.DecimalFormat;
 
@@ -32,13 +33,22 @@ public class BowDrawTimeProperty extends BowStatProperty {
                     BowDrawTimeProperty.property.isPresent(itemStack) ||
                     BowSpeedProperty.property.isPresent(itemStack)
             ) {
-
-                tooltip.add(
-                        Component.translatable(isExtendedTooltip() ? "miapi.lore.bow.long" : "miapi.lore.bow.short",
-                                getToolTipValue(itemStack),
-                                BowSpeedProperty.property.getToolTipValue(itemStack),
-                                BowAccuracyProperty.property.getToolTipValue(itemStack))
-                );
+                if(ProjectileDamageProperty.property.isPresent(itemStack)) {
+                    tooltip.add(
+                            Component.translatable(isExtendedTooltip() ? "miapi.lore.bow.damage.long" : "miapi.lore.bow.damage.short",
+                                    ProjectileDamageProperty.property.getToolTipValue(itemStack),
+                                    getToolTipValue(itemStack),
+                                    BowSpeedProperty.property.getToolTipValue(itemStack),
+                                    BowAccuracyProperty.property.getToolTipValue(itemStack))
+                    );
+                }else{
+                    tooltip.add(
+                            Component.translatable(isExtendedTooltip() ? "miapi.lore.bow.long" : "miapi.lore.bow.short",
+                                    getToolTipValue(itemStack),
+                                    BowSpeedProperty.property.getToolTipValue(itemStack),
+                                    BowAccuracyProperty.property.getToolTipValue(itemStack))
+                    );
+                }
             }
         });
     }

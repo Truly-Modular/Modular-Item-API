@@ -1,5 +1,6 @@
 package smartin.miapi.modules.properties.projectile.stat.projectile;
 
+import dev.architectury.event.EventResult;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -7,9 +8,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import smartin.miapi.Miapi;
 import smartin.miapi.attributes.AttributeRegistry;
+import smartin.miapi.entity.EntityDamageSystem;
+import smartin.miapi.events.MiapiEvents;
 import smartin.miapi.modules.properties.LoreProperty;
 import smartin.miapi.modules.properties.attributes.AttributeUtil;
+import smartin.miapi.modules.properties.projectile.ArrowProperty;
 import smartin.miapi.modules.properties.projectile.stat.BowStatProperty;
+import smartin.miapi.modules.properties.projectile.stat.bow.BowAccuracyProperty;
+import smartin.miapi.modules.properties.projectile.stat.bow.BowDrawTimeProperty;
+import smartin.miapi.modules.properties.projectile.stat.bow.BowSpeedProperty;
 import smartin.miapi.modules.properties.projectile.stat.throwable.ThrowDamageProperty;
 import smartin.miapi.modules.properties.util.DoubleOperationResolvable;
 
@@ -28,19 +35,30 @@ public class ProjectileDamageProperty extends BowStatProperty {
         property = this;
         LoreProperty.loreSuppliers.add((itemStack, tooltip, context, tooltipType) -> {
             if (
-                    (
-                            ProjectileAccuracyProperty.property.isPresent(itemStack) ||
-                            ProjectileSpeedProperty.property.isPresent(itemStack) ||
-                            ProjectileDamageProperty.property.isPresent(itemStack))
-                    && !ThrowDamageProperty.property.isPresent(itemStack)
+                    (ArrowProperty.property.isTrue(itemStack) &&
+                     !(ThrowDamageProperty.property.isPresent(itemStack))) && !(
+                            BowAccuracyProperty.property.isPresent(itemStack) ||
+                            BowDrawTimeProperty.property.isPresent(itemStack) ||
+                            BowSpeedProperty.property.isPresent(itemStack)
+                    )
             ) {
-
                 tooltip.add(
                         Component.translatable(isExtendedTooltip() ? "miapi.lore.projectile.long" : "miapi.lore.projectile.short",
                                 getToolTipValue(itemStack),
                                 ProjectileSpeedProperty.property.getToolTipValue(itemStack),
                                 ProjectileAccuracyProperty.property.getToolTipValue(itemStack))
                 );
+            }
+        });
+        MiapiEvents.LIVING_HURT.register(new MiapiEvents.LivingHurt() {
+            @Override public EventResult hurt(MiapiEvents.LivingHurtEvent event) {
+                ItemStack bowStack = EntityDamageSystem.getBowItemStack(event.damageSource);
+                if (!bowStack.equals(event.getMainCausingStack())) {
+                    //dont re-apply on throwables, they already add the dmg raw
+                    event.amount = (float) (getDamageMod(bowStack) * event.amount);
+                    //event.amount;
+                }
+                return EventResult.pass();
             }
         });
     }
@@ -68,16 +86,23 @@ public class ProjectileDamageProperty extends BowStatProperty {
         if (property.isPresent(itemStack)) {
             double damage = property.getData(itemStack).map(DoubleOperationResolvable::getValue).orElse(0.0);
             if (damage < 0) {
-                //when positive, every 100% half the divergence
                 return (1.0 - Math.pow(0.5, -damage / 100.0)) * 2;
             } else {
-                //when negative, every 100% increase by 1%
                 return (1 + damage * 0.01) * 2;
             }
         } else if (ThrowDamageProperty.property.isPresent(itemStack)) {
             return ThrowDamageProperty.getDamage(itemStack);
         } else {
             return AttributeUtil.getActualValue(itemStack, EquipmentSlot.MAINHAND, AttributeRegistry.PROJECTILE_DAMAGE.value());
+        }
+    }
+
+    public static double getDamageMod(ItemStack itemStack) {
+        double damage = property.getData(itemStack).map(DoubleOperationResolvable::getValue).orElse(0.0);
+        if (damage < 0) {
+            return (1.0 - Math.pow(0.5, -damage / 100.0));
+        } else {
+            return (1 + damage * 0.01);
         }
     }
 }
