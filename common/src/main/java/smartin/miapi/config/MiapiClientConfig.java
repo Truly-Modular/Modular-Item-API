@@ -89,6 +89,13 @@ public class MiapiClientConfig {
         public boolean enableFastRender = true;
 
         @Comment("""
+                Model Transforming is technically more expensive,
+                but it allows Sodium Optimisations to work, overall
+                saving performance""")
+        @AutoCodec.Name("enable_model_transform")
+        public boolean enableModelTransform = true;
+
+        @Comment("""
                 fast trim skips vanillas trim rendering in favor of a truly modular implementation
                 in this impl. the trim is copied onto the item texture instead of rendered ontop""")
         @AutoCodec.Name("enable_fast_trim")

@@ -3,18 +3,22 @@ package smartin.miapi.client.renderer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import smartin.miapi.client.model.ModelTransformer;
 
 @Environment(EnvType.CLIENT)
-public class MovedVertexConsumer implements VertexConsumer {
+public class MovedVertexConsumer implements VertexConsumer, TransformAbleVC {
     public VertexConsumer delegate;
     public float uOffset;
     public float vOffset;
+    public int hash;
 
     public MovedVertexConsumer(VertexConsumer delegate, TextureAtlasSprite original, TextureAtlasSprite target) {
         this.delegate = delegate;
         uOffset = target.getU0() - original.getU0();
         vOffset = target.getV0() - original.getV0();
+        hash = calculateHash();
     }
 
     @Override
@@ -70,5 +74,24 @@ public class MovedVertexConsumer implements VertexConsumer {
     @Override
     public VertexConsumer setLight(int light) {
         return delegate.setLight(light);
+    }
+
+    @Override public int getTransformAbleHash() {
+        return hash;
+    }
+
+    private int calculateHash() {
+        int x = Math.round(Math.clamp(uOffset, 0f, 1f) * 65535f);
+        int y = Math.round(Math.clamp(vOffset, 0f, 1f) * 65535f);
+        return (x << 16) | y;
+    }
+
+
+    @Override public VertexConsumer getTransformVC() {
+        return delegate;
+    }
+
+    @Override public BakedQuad[] transformModel(BakedQuad[] model) {
+        return ModelTransformer.getOffset(model, uOffset, vOffset);
     }
 }

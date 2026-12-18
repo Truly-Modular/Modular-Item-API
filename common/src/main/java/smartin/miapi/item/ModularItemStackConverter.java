@@ -2,6 +2,7 @@ package smartin.miapi.item;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import smartin.miapi.Miapi;
@@ -9,10 +10,7 @@ import smartin.miapi.datapack.ReloadEvents;
 import smartin.miapi.item.modular.ModularItem;
 import smartin.miapi.registries.RegistryInventory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.*;
 
 /**
  * The ModularItemStackConverter class provides a mechanism to convert an ItemStack into its modular version.
@@ -20,6 +18,7 @@ import java.util.WeakHashMap;
  */
 public class ModularItemStackConverter {
     public static Map<ItemStack, RegistryOps.RegistryInfoLookup> lookupMap = new WeakHashMap<>();
+    private static Map<Item, ItemStack> nonModifiedConverter = new HashMap<>();
 
     /**
      * A list of ModularConverter instances that will be used to convert the ItemStack.
@@ -42,6 +41,13 @@ public class ModularItemStackConverter {
         if (ModularItem.isModularItem(original)) {
             return original;
         }
+        if (original.getComponentsPatch().isEmpty()) {
+            return nonModifiedConverter.computeIfAbsent(original.getItem(), i -> actualConvert(original));
+        }
+        return actualConvert(original);
+    }
+
+    private static ItemStack actualConvert(ItemStack original) {
         ItemStack converted = original.copy();
         if (original.getItem().getDefaultInstance().has(DataComponents.ATTRIBUTE_MODIFIERS)) {
             var oldEntries = original.getItem().getDefaultInstance().get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers();

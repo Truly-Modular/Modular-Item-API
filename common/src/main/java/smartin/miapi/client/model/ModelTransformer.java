@@ -12,18 +12,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-@Environment(EnvType.CLIENT)
-public class ModelTransformer {
+@Environment(EnvType.CLIENT) public class ModelTransformer {
+
     /*
-0: X position
-1: Y position
-2: Z position
-3: Color (assumed to be stored as a packed integer)
-4: Texture U coordinate
-5: Texture V coordinate
-6: Lighting value (assumed to be stored as a packed integer)
-7: Normals (assumed to be stored as a packed integer)
-*/
+     * 0: X position
+     * 1: Y position
+     * 2: Z position
+     * 3: Color
+     * 4: Texture U coordinate
+     * 5: Texture V coordinate
+     * 6: Lighting value
+     * 7: Normals
+     */
+
+    @FunctionalInterface public interface FloatTransform {
+        float apply(float value);
+    }
+
     private static final Map<BakedModel, List<BakedQuad>> inverseMap = new WeakHashMap<>();
     private static final Map<BakedModel, List<BakedQuad>> reScaledMap = new WeakHashMap<>();
     private static final Map<BakedModel, List<BakedQuad>> inversedRescaledMap = new WeakHashMap<>();
@@ -34,129 +39,142 @@ public class ModelTransformer {
         inversedRescaledMap.clear();
     }
 
+    private static List<BakedQuad> getAllQuads(BakedModel model, RandomSource random) {
+        List<BakedQuad> quads = new ArrayList<>();
+
+        for (Direction direction : Direction.values()) {
+            quads.addAll(model.getQuads(null, direction, random));
+        }
+
+        return quads;
+    }
 
     public static List<BakedQuad> getInverse(BakedModel bakedModel, RandomSource random) {
-        return inverseMap.computeIfAbsent(bakedModel, model -> {
-            List<BakedQuad> rawQuads = new ArrayList<>();
-            for (Direction direction : Direction.values()) {
-                rawQuads.addAll(model.getQuads(null, direction, random));
-            }
-            return getInverse(rawQuads);
-        });
+        return inverseMap.computeIfAbsent(bakedModel, model -> getInverse(getAllQuads(model, random)));
     }
 
     public static BakedQuad[] getInverse(BakedQuad[] quads) {
         BakedQuad[] result = new BakedQuad[quads.length];
+
         for (int i = 0; i < quads.length; i++) {
-            result[i]= new BakedQuad(inverse(
-                    quads[i].getVertices()),
-                    quads[i].getTintIndex(),
-                    quads[i].getDirection(),
-                    quads[i].getSprite(),
-                    quads[i].isShade());
+            result[i] = inverse(quads[i]);
         }
 
         return result;
     }
 
-    public static List<BakedQuad> getInverse(List<BakedQuad> rawQuads) {
-        List<BakedQuad> redoneQuads = new ArrayList<>();
-        rawQuads.forEach(bakedQuad -> {
-            redoneQuads.add(new BakedQuad(inverse(bakedQuad.getVertices()), bakedQuad.getTintIndex(), bakedQuad.getDirection(), bakedQuad.getSprite(), bakedQuad.isShade()));
-        });
-        return redoneQuads;
+    public static List<BakedQuad> getInverse(List<BakedQuad> quads) {
+        List<BakedQuad> result = new ArrayList<>(quads.size());
+
+        for (BakedQuad quad : quads) {
+            result.add(inverse(quad));
+        }
+
+        return result;
+    }
+
+    private static BakedQuad inverse(BakedQuad quad) {
+        return new BakedQuad(inverseVertices(quad.getVertices()), quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade());
+    }
+
+    private static int[] inverseVertices(int[] raw) {
+        int[] copied = raw.clone();
+
+        for (int j = 0; j < 8; j++) {
+            copied[j] = raw[2 * 8 + j];
+            copied[8 + j] = raw[8 + j];
+            copied[2 * 8 + j] = raw[j];
+            copied[3 * 8 + j] = raw[3 * 8 + j];
+        }
+
+        return copied;
     }
 
     public static List<BakedQuad> getRescale(BakedModel bakedModel, RandomSource random) {
-        return reScaledMap.computeIfAbsent(bakedModel, model -> {
-            List<BakedQuad> rawQuads = new ArrayList<>();
-            for (Direction direction : Direction.values()) {
-                rawQuads.addAll(model.getQuads(null, direction, random));
-            }
-            return getRescale(rawQuads);
-        });
+        return reScaledMap.computeIfAbsent(bakedModel, model -> getRescale(getAllQuads(model, random)));
     }
 
-    public static List<BakedQuad> getRescale(List<BakedQuad> rawQuads) {
-        List<BakedQuad> redoneQuads = new ArrayList<>();
-        rawQuads.forEach(bakedQuad -> {
-            float uStart = bakedQuad.getSprite().getU0();
-            float uScale = 1 / (bakedQuad.getSprite().getU1() - bakedQuad.getSprite().getU0());
-            float vStart = bakedQuad.getSprite().getV0();
-            float vScale = 1 / (bakedQuad.getSprite().getV1() - bakedQuad.getSprite().getV0());
-            redoneQuads.add(new BakedQuad(rescale(bakedQuad.getVertices(), uStart, uScale, vStart, vScale), bakedQuad.getTintIndex(), bakedQuad.getDirection(), bakedQuad.getSprite(), bakedQuad.isShade()));
-        });
-        return redoneQuads;
+    public static List<BakedQuad> getRescale(List<BakedQuad> quads) {
+        List<BakedQuad> result = new ArrayList<>(quads.size());
+
+        for (BakedQuad quad : quads) {
+            float uStart = quad.getSprite().getU0();
+            float uScale = 1f / (quad.getSprite().getU1() - uStart);
+
+            float vStart = quad.getSprite().getV0();
+            float vScale = 1f / (quad.getSprite().getV1() - vStart);
+
+            result.add(transformUV(quad, u -> (u - uStart) * uScale, v -> (v - vStart) * vScale));
+        }
+
+        return result;
     }
 
     public static List<BakedQuad> getRescaleInverse(BakedModel bakedModel, RandomSource random) {
         return inversedRescaledMap.computeIfAbsent(bakedModel, model -> {
-            List<BakedQuad> rawQuads = new ArrayList<>();
-            for (Direction direction : Direction.values()) {
-                rawQuads.addAll(model.getQuads(null, direction, random));
+            List<BakedQuad> result = new ArrayList<>();
+
+            for (BakedQuad quad : getAllQuads(model, random)) {
+                float uStart = quad.getSprite().getU0();
+                float uScale = 1f / (quad.getSprite().getU1() - uStart);
+
+                float vStart = quad.getSprite().getV0();
+                float vScale = 1f / (quad.getSprite().getV1() - vStart);
+
+                BakedQuad rescaled = transformUV(quad, u -> (u - uStart) * uScale, v -> (v - vStart) * vScale);
+
+                result.add(inverse(rescaled));
             }
-            List<BakedQuad> redoneQuads = new ArrayList<>();
-            rawQuads.forEach(bakedQuad -> {
-                float uStart = bakedQuad.getSprite().getU0();
-                float uScale = 1 / (bakedQuad.getSprite().getU1() - bakedQuad.getSprite().getU0());
-                float vStart = bakedQuad.getSprite().getV0();
-                float vScale = 1 / (bakedQuad.getSprite().getV1() - bakedQuad.getSprite().getV0());
-                redoneQuads.add(new BakedQuad(inverse(rescale(bakedQuad.getVertices(), uStart, uScale, vStart, vScale)), bakedQuad.getTintIndex(), bakedQuad.getDirection(), bakedQuad.getSprite(), bakedQuad.isShade()));
-            });
-            return redoneQuads;
+
+            return result;
         });
     }
 
-    public static BakedQuad[] getOffset(BakedQuad[] quads, float uOffset, float vOffset) {
+    public static BakedQuad transformUV(BakedQuad quad, FloatTransform adjustU, FloatTransform adjustV) {
+        return new BakedQuad(transformUV(quad.getVertices(), adjustU, adjustV), quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade());
+    }
+
+    public static BakedQuad[] transformUV(BakedQuad[] quads, FloatTransform adjustU, FloatTransform adjustV) {
         BakedQuad[] result = new BakedQuad[quads.length];
 
         for (int i = 0; i < quads.length; i++) {
-            result[i]= new BakedQuad(
-                    offsetUV(quads[i].getVertices(), uOffset, vOffset),
-                    quads[i].getTintIndex(),
-                    quads[i].getDirection(),
-                    quads[i].getSprite(),
-                    quads[i].isShade()
-            );
+            result[i] = transformUV(quads[i], adjustU, adjustV);
         }
 
         return result;
     }
 
-    private static int[] rescale(int[] raw, float uStart, float uScale, float vStart, float vScale) {
-        int[] copiedArray = new int[raw.length];
-        System.arraycopy(raw, 0, copiedArray, 0, raw.length);
-        for (int i = 0; i < raw.length / 8; i++) {
-            copiedArray[i * 8 + 4] = Float.floatToRawIntBits((Float.intBitsToFloat(raw[i * 8 + 4]) - uStart) * uScale);
-            copiedArray[i * 8 + 5] = Float.floatToRawIntBits((Float.intBitsToFloat(raw[i * 8 + 5]) - vStart) * vScale);
+    public static List<BakedQuad> transformUV(List<BakedQuad> quads, FloatTransform adjustU, FloatTransform adjustV) {
+        List<BakedQuad> result = new ArrayList<>(quads.size());
+
+        for (BakedQuad quad : quads) {
+            result.add(transformUV(quad, adjustU, adjustV));
         }
-        return copiedArray;
+
+        return result;
     }
 
-    private static int[] inverse(int[] raw) {
-        int[] copiedArray = new int[raw.length];
-        System.arraycopy(raw, 0, copiedArray, 0, raw.length);
-        for (int j = 0; j < 8; j++) {
-            copiedArray[j] = raw[2 * 8 + j];
-            copiedArray[8 + j] = raw[8 + j];
-            copiedArray[2 * 8 + j] = raw[j];
-            copiedArray[3 * 8 + j] = raw[3 * 8 + j];
-        }
-        return copiedArray;
-    }
-
-    private static int[] offsetUV(int[] raw, float uOffset, float vOffset) {
-        int[] copied = new int[raw.length];
-        System.arraycopy(raw, 0, copied, 0, raw.length);
+    private static int[] transformUV(int[] raw, FloatTransform adjustU, FloatTransform adjustV) {
+        int[] result = raw.clone();
 
         for (int i = 0; i < raw.length / 8; i++) {
-            float u = Float.intBitsToFloat(raw[i * 8 + 4]);
-            float v = Float.intBitsToFloat(raw[i * 8 + 5]);
+            int offset = i * 8;
 
-            copied[i * 8 + 4] = Float.floatToRawIntBits(u + uOffset);
-            copied[i * 8 + 5] = Float.floatToRawIntBits(v + vOffset);
+            float u = Float.intBitsToFloat(raw[offset + 4]);
+            float v = Float.intBitsToFloat(raw[offset + 5]);
+
+            result[offset + 4] = Float.floatToRawIntBits(adjustU.apply(u));
+            result[offset + 5] = Float.floatToRawIntBits(adjustV.apply(v));
         }
 
-        return copied;
+        return result;
+    }
+
+    public static BakedQuad[] getOffset(BakedQuad[] quads, float uOffset, float vOffset) {
+        return transformUV(quads, u -> u + uOffset, v -> v + vOffset);
+    }
+
+    public static List<BakedQuad> getOffset(List<BakedQuad> quads, float uOffset, float vOffset) {
+        return transformUV(quads, u -> u + uOffset, v -> v + vOffset);
     }
 }

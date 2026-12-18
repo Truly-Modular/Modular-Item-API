@@ -3,15 +3,18 @@ package smartin.miapi.client.renderer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import smartin.miapi.client.model.ModelTransformer;
 
 @Environment(EnvType.CLIENT)
-public class RescaledVertexConsumer implements VertexConsumer {
+public class RescaledVertexConsumer implements VertexConsumer, TransformAbleVC {
     public VertexConsumer delegate;
     float uStart;
     float uScale;
     float vStart;
     float vScale;
+    int hash;
 
     public RescaledVertexConsumer(VertexConsumer delegate, TextureAtlasSprite sprite) {
         this.delegate = delegate;
@@ -23,6 +26,7 @@ public class RescaledVertexConsumer implements VertexConsumer {
         uScale = 1 / (sprite.getU1() - sprite.getU0());
         vStart = sprite.getV0();
         vScale = 1 / (sprite.getV1() - sprite.getV0());
+        hash = calculateHash();
     }
 
     @Override
@@ -78,5 +82,50 @@ public class RescaledVertexConsumer implements VertexConsumer {
     @Override
     public VertexConsumer setLight(int light) {
         return delegate.setLight(light);
+    }
+
+    @Override public int getTransformAbleHash() {
+        return hash;
+    }
+
+    private int calculateHash() {
+        int h = 0;
+
+        h = addWord(h, Float.floatToIntBits(uScale));
+        h = addWord(h, Float.floatToIntBits(vScale));
+        h = addWord(h, Float.floatToIntBits(uStart));
+        h = addWord(h, Float.floatToIntBits(vStart));
+
+        return finish(h, 16);
+    }
+
+    private static int addWord(int h, int k) {
+        k *= 0xcc9e2d51;
+        k = Integer.rotateLeft(k, 15);
+        k *= 0x1b873593;
+
+        h ^= k;
+        h = Integer.rotateLeft(h, 13);
+        return h * 5 + 0xe6546b64;
+    }
+
+    private static int finish(int h, int length) {
+        h ^= length;
+
+        h ^= h >>> 16;
+        h *= 0x85ebca6b;
+        h ^= h >>> 13;
+        h *= 0xc2b2ae35;
+        h ^= h >>> 16;
+
+        return h;
+    }
+
+    @Override public VertexConsumer getTransformVC() {
+        return delegate;
+    }
+
+    @Override public BakedQuad[] transformModel(BakedQuad[] model) {
+        return ModelTransformer.transformUV(model, (u) -> ((u - uStart) * uScale), (v) -> ((v - vStart) * vScale));
     }
 }

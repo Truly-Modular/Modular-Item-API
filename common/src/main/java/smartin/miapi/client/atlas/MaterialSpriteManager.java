@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -265,8 +266,12 @@ public class MaterialSpriteManager {
             if (isSlotStilLValid(out)) {
                 return getBlockAtlasVertexConsumer(b, originalSprite, out.spriteHolder, out.spriteSlot);
             } else {
+                ProfilerFiller profiler = Minecraft.getInstance().getProfiler();
+                profiler.push("dyn vc");
                 providerReAquire(out);
-                return getDynamicTextureVertexConsumer(b, originalSprite, out.spriteHolder);
+                VertexConsumer vc = getDynamicTextureVertexConsumer(b, originalSprite, out.spriteHolder);
+                profiler.pop();
+                return vc;
             }
         });
         //add sprite verification checks once per tick to each out vcprovider

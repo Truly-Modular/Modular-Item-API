@@ -23,6 +23,7 @@ import smartin.miapi.datapack.ReloadEvents;
 import smartin.miapi.events.MiapiEvents;
 import smartin.miapi.item.MaterialSmithingRecipe;
 import smartin.miapi.item.ModularItemStackConverter;
+import smartin.miapi.item.modular.ModularItem;
 import smartin.miapi.item.modular.ModularItemPart;
 import smartin.miapi.item.modular.VisualModularItem;
 import smartin.miapi.material.MaterialProperty;
@@ -119,7 +120,7 @@ public class LoreProperty extends CodecProperty<List<LoreProperty.Holder>> {
             return ((MutableComponent) text).withStyle(Style.EMPTY.applyFormats(formatting));
         }
         List<Component> components = text.toFlatList(Style.EMPTY.applyFormats(formatting));
-        if(components.size()>0){
+        if (components.size() > 0) {
             return components.getFirst();
         }
         return Component.literal(text.getString()).withStyle(Style.EMPTY.applyFormats(formatting));
@@ -137,6 +138,9 @@ public class LoreProperty extends CodecProperty<List<LoreProperty.Holder>> {
             }
         }
     }
+
+    private static final Map<ItemStack, Boolean> modularTooltipCache =
+            new WeakHashMap<>();
 
     @Environment(EnvType.CLIENT)
     List<Component> addToolTipsClient(ItemStack itemStack) {
@@ -164,10 +168,11 @@ public class LoreProperty extends CodecProperty<List<LoreProperty.Holder>> {
                 lines.add(format(Component.translatable("miapi.ui.modular_item"), ChatFormatting.GRAY));
                 return lines;
             }
-            ItemStack converted = ModularItemStackConverter.getModularVersion(itemStack);
-            if (hasModularItemDescription(converted)) {
-                lines.add(format(Component.translatable("miapi.ui.modular_item"), ChatFormatting.GRAY));
-                return lines;
+            if (!ModularItem.isModularItem(itemStack)) {
+                if (modularTooltipCache.computeIfAbsent(itemStack,stack-> hasModularItemDescription(ModularItemStackConverter.getModularVersion(stack)))) {
+                    lines.add(format(Component.translatable("miapi.ui.modular_item"), ChatFormatting.GRAY));
+                    return lines;
+                }
             }
         }
         if (MiapiConfig.getClientConfig().loreConfig.injectLoreModularTemplate) {
@@ -179,6 +184,7 @@ public class LoreProperty extends CodecProperty<List<LoreProperty.Holder>> {
         }
         return lines;
     }
+
 
     public static boolean hasModularItemDescription(ItemStack itemstack) {
         return VisualModularItem.isVisualModularItem(itemstack) && !isModularPart(itemstack);
@@ -210,9 +216,15 @@ public class LoreProperty extends CodecProperty<List<LoreProperty.Holder>> {
             }
         }
         if (MiapiConfig.getClientConfig().loreConfig.injectLoreModularItem) {
-            ItemStack converted = ModularItemStackConverter.getModularVersion(itemStack);
-            if (!ItemStack.matches(converted, itemStack) && hasModularItemDescription(converted)) {
+            if (hasModularItemDescription(itemStack)) {
                 lines.add(format(Component.translatable("miapi.ui.modular_item"), ChatFormatting.GRAY));
+                return lines;
+            }
+            if (!ModularItem.isModularItem(itemStack)) {
+                if (modularTooltipCache.computeIfAbsent(itemStack,stack-> hasModularItemDescription(ModularItemStackConverter.getModularVersion(stack)))) {
+                    lines.add(format(Component.translatable("miapi.ui.modular_item"), ChatFormatting.GRAY));
+                    return lines;
+                }
             }
         }
         return lines;
