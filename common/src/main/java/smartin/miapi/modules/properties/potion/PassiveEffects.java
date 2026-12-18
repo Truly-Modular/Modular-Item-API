@@ -62,15 +62,15 @@ public class PassiveEffects extends CodecProperty<List<PossibleEffect>> {
 
     @Override
     public List<PossibleEffect> initialize(List<PossibleEffect> effects, ModuleInstance module) {
-        return effects.stream().map(e -> {
+        return PossibleEffect.internalMerge(MergeType.SMART,effects.stream().map(e -> {
             PossibleEffect effect = e.initialize(e, module);
             effect = new PossibleEffect(
                     effect.potion(), effect.amplifier(),
-                    new DoubleOperationResolvable(20 * (potionSeconds + refreshBeforeEnd+effect.duration().getValue())), effect.ambient(),
+                    new DoubleOperationResolvable(20 * (potionSeconds + refreshBeforeEnd + effect.duration().getValue())), effect.ambient(),
                     effect.showParticle(), effect.showIcon(),
                     effect.probability(), effect.targetSelf(),
                     effect.group());
             return effect;
-        }).toList();
+        }).toList(),new ArrayList<>());
     }
 }

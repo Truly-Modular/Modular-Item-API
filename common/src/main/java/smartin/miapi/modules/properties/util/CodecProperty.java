@@ -83,13 +83,13 @@ public abstract class CodecProperty<T> implements ModuleProperty<T>, Validator<T
                 NbtOps.INSTANCE,
                 RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
         if (Miapi.registryAccess != null) {
-            ops = RegistryOps.create(
-                    NbtOps.INSTANCE, Miapi.registryAccess
-            );
+            ops = RegistryOps.create(NbtOps.INSTANCE, Miapi.registryAccess);
         }
         return codec.parse(
-                ops, JsonOpsBooleanPatched.INSTANCE.convertTo(NbtOps.INSTANCE, element)).getOrThrow((s) ->
-                new DecoderException("could not decode CodecProperty " + this.getClass().getName() + " " + s));
+                ops, JsonOpsBooleanPatched.INSTANCE.convertTo(NbtOps.INSTANCE, element)).getOrThrow((s) -> {
+            Miapi.LOGGER.warn("failed decoding " + element);
+            return new DecoderException("could not decode CodecProperty " + this.getClass().getName() + " " + s);
+        });
     }
 
     @Environment(EnvType.CLIENT)

@@ -117,12 +117,7 @@ public class Miapi {
     /**
      * small registry codec helper with null check safety.
      */
-    public static <T> Codec<T> registryDispatch(
-            String field,
-            String debugName,
-            Function<T, ResourceLocation> typeGetter,
-            Function<ResourceLocation, MapCodec<T>> getter) {
-
+    public static <T> Codec<T> registryDispatch(String field, String debugName, Function<T, ResourceLocation> typeGetter, Function<ResourceLocation, MapCodec<T>> getter) {
         return Miapi.ID_CODEC.partialDispatch(
                 field,
                 type -> DataResult.success(typeGetter.apply(type)),
@@ -131,6 +126,24 @@ public class Miapi {
                     if (value == null) {
                         return DataResult.error(() -> "Unknown registry entry for " + debugName + " '" + id + "'");
                     }
+                    return DataResult.success(value);
+                }
+        );
+    }
+
+    public static <T> Codec<T> registryDispatchCast(String field, String debugName, Function<T, ResourceLocation> typeGetter, Function<ResourceLocation, ? extends MapCodec<? extends T>> getter) {
+        return Miapi.ID_CODEC.partialDispatch(
+                field,
+                type -> DataResult.success(typeGetter.apply(type)),
+                id -> {
+                    MapCodec<? extends T> value = getter.apply(id);
+
+                    if (value == null) {
+                        return DataResult.error(() ->
+                                "Unknown registry entry for " + debugName + " '" + id + "'"
+                        );
+                    }
+
                     return DataResult.success(value);
                 }
         );

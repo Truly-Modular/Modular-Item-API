@@ -164,26 +164,26 @@ public class CommandExecuteAbility implements
     public static class CommandExecuteJson {
         public List<String> command = new ArrayList<>();
 
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public boolean asPlayer = false;
 
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public boolean atPlayer = true;
 
         @AutoCodec.Name("min_hold")
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public DoubleOperationResolvable minHold = new DoubleOperationResolvable(0);
 
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public DoubleOperationResolvable cooldown = new DoubleOperationResolvable(20);
 
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public UseAnim userAnim = UseAnim.NONE;
 
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public String startPose;
 
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public String executePose;
 
         public CommandExecuteJson initialize(ModuleInstance moduleInstance) {

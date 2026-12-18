@@ -77,7 +77,9 @@ public final class StandardUIImpl {
                                     .setFallback(attributeStatData.fallbackValue())
                                     .setSlot(attributeStatData.slot())
                                     .build()).forEach(attributeSingleDisplay -> {
-                                list.add((T) attributeSingleDisplay);
+                                if (attributeSingleDisplay.operation == attributeStatData.operation()) {
+                                    list.add((T) attributeSingleDisplay);
+                                }
                             });
                         }
 

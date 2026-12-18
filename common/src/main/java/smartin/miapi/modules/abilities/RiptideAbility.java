@@ -88,7 +88,6 @@ public class RiptideAbility implements ItemUseDefaultCooldownAbility<RiptideAbil
         int useTime = this.getMaxUseTime(stack, entity, context);
         int chargeDuration = useTime - timeCharged;
 
-        // Minimum charge threshold (vanilla is 10 ticks)
         if (chargeDuration < 10) {
             return;
         }
@@ -96,11 +95,9 @@ public class RiptideAbility implements ItemUseDefaultCooldownAbility<RiptideAbil
         // Base enchant-derived riptide push strength (0, 1.5, 2.0, 2.5)
         float vanillaStrength = EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
 
-        // Final strength = apply DoubleOperationResolvable modifiers
         double evaluatedStrength = context.riptideStrength.evaluate(vanillaStrength).orElse((double) vanillaStrength);
         float finalPushStrength = (float) evaluatedStrength;
 
-        // Can only riptide in water / rain
         if (!context.hasConditions(entity)) {
             return;
         }
@@ -109,20 +106,15 @@ public class RiptideAbility implements ItemUseDefaultCooldownAbility<RiptideAbil
             return;
         }
 
-        // Sound selection
         int riptideLevel = (int) vanillaStrength; // vanilla: 1, 2, 3
         SoundEvent sound = context.resolveSoundEvent(riptideLevel);
 
         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
 
-        // No push if final velocity is zero
         if (finalPushStrength <= 0f) {
             return;
         }
 
-        // ---------------------------------------------------------
-        // Compute directional impulse (same as vanilla)
-        // ---------------------------------------------------------
         float yaw = player.getYRot();
         float pitch = player.getXRot();
 
@@ -135,9 +127,6 @@ public class RiptideAbility implements ItemUseDefaultCooldownAbility<RiptideAbil
         float y = yRaw * (finalPushStrength / len);
         float z = zRaw * (finalPushStrength / len);
 
-        // ---------------------------------------------------------
-        // Apply push + spinning attack (server-side)
-        // ---------------------------------------------------------
         player.push(x, y, z);
         //player.move(MoverType.SELF,new Vec3(x * 100, y * 100, z * 100));
 
@@ -150,7 +139,6 @@ public class RiptideAbility implements ItemUseDefaultCooldownAbility<RiptideAbil
         }
 
 
-        // Play riptide sound
         level.playSound(null, player, sound, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
@@ -198,25 +186,25 @@ public class RiptideAbility implements ItemUseDefaultCooldownAbility<RiptideAbil
     }
 
     public static class RiptideContextJson {
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public DoubleOperationResolvable cooldown = new DoubleOperationResolvable(20);
         @AutoCodec.Name("min_use")
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public DoubleOperationResolvable minUse = new DoubleOperationResolvable(10);
         @AutoCodec.Name("spin_duration_base")
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public DoubleOperationResolvable spinDuration = new DoubleOperationResolvable(20);
         @AutoCodec.Name("riptide_strength")
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public DoubleOperationResolvable riptideStrength = new DoubleOperationResolvable(20);
 
         @AutoCodec.Name("require_fluid")
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public boolean requireFluid = true;
         @AutoCodec.Name("custom_fluid")
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         public TagKey<Fluid> fluidOverwrite = null;
-        @CodecBehavior.Optional
+        @CodecBehavior.Optional(encodeToNull = false)
         @AutoCodec.Name("custom_sound")
         public ResourceLocation customSound = null;
 

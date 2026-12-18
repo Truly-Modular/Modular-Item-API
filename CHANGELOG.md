@@ -7,3 +7,6 @@
 - fixed rare crash during crafting
 - fixed Fast Render not working and falling back on slower rendering
 - fixed Shaders making items red when bright
+- fixed encoding and decoding issues related to potion merging
+- fixed issues in ability debugging
+- fixed attribute stat displays

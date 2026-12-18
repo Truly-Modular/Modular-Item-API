@@ -8,6 +8,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import smartin.miapi.Miapi;
+import smartin.miapi.config.MiapiConfig;
 import smartin.miapi.datapack.ReloadEvents;
 import smartin.miapi.events.MiapiEvents;
 import smartin.miapi.modules.conditions.ConditionManager;
@@ -79,8 +80,14 @@ public class MiapiReloadListenerForge implements PreparableReloadListener {
                     });
                     if (allowed) {
                         element.remove("load_condition");
-                        Miapi.LOGGER.info("redid " + key);
                         filteredMap.put(key, Miapi.gson.toJson(element));
+                        if (MiapiConfig.getServerConfig().other.verboseLogging) {
+                            Miapi.LOGGER.info("load condition true" + key);
+                        }
+                    } else {
+                        if (MiapiConfig.getServerConfig().other.verboseLogging) {
+                            Miapi.LOGGER.info("load condition false" + key);
+                        }
                     }
                 } catch (Exception e) {
                     filteredMap.put(key, value);

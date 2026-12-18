@@ -313,7 +313,7 @@ public record ModuleInstance(
     @Override
     public int hashCode() {
         int result = moduleId.hashCode();
-        result = 31 * result + data.hashCode();
+        result = 17 * result + data.hashCode();
         result = 31 * result + children.hashCode();
         return result;
     }

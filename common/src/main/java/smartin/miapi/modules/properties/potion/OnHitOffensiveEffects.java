@@ -66,6 +66,6 @@ public class OnHitOffensiveEffects extends CodecProperty<List<PossibleEffect>> {
 
     @Override
     public List<PossibleEffect> initialize(List<PossibleEffect> effects, ModuleInstance module) {
-        return effects.stream().map(e -> e.initialize(e, module)).toList();
+        return PossibleEffect.initialize(effects, module);
     }
 }

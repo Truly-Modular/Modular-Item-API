@@ -1,5 +1,8 @@
 package smartin.miapi.modules;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -100,7 +103,8 @@ public class PropertyHolder {
         return replace.entrySet().stream()
                 .filter(entry -> {
                     try {
-                        return entry.getKey().load(id, entry.getKey().encodeCast(entry.getValue()), isClient);
+
+                        return entry.getKey().load(id, removeJsonNulls(entry.getKey().encodeCast(entry.getValue())), isClient);
                     } catch (Exception ignored) {
                         Miapi.LOGGER.warn(
                                 "could not load Property " +
@@ -108,6 +112,7 @@ public class PropertyHolder {
                                 RegistryInventory.MODULE_PROPERTY_MIAPI_REGISTRY.findKey(entry.getKey()),
                                 ignored
                         );
+                        Miapi.LOGGER.warn("json " + entry.getValue());
                         return false;
                     }
                 }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -137,5 +142,29 @@ public class PropertyHolder {
         });
         newMap.putAll(PropertyResolver.setSource(replace, component));
         return newMap;
+    }
+
+    private static JsonElement removeJsonNulls(JsonElement element) {
+        if (element.isJsonObject()) {
+            JsonObject result = new JsonObject();
+            element.getAsJsonObject().entrySet().forEach(entry -> {
+                if (!entry.getValue().isJsonNull()) {
+                    result.add(entry.getKey(), removeJsonNulls(entry.getValue()));
+                }
+            });
+            return result;
+        }
+
+        if (element.isJsonArray()) {
+            JsonArray result = new JsonArray();
+            element.getAsJsonArray().forEach(value -> {
+                if (!value.isJsonNull()) {
+                    result.add(removeJsonNulls(value));
+                }
+            });
+            return result;
+        }
+
+        return element.deepCopy();
     }
 }

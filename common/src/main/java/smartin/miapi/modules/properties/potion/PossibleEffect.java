@@ -128,7 +128,7 @@ public record PossibleEffect(Holder<MobEffect> potion,
     }
 
     /**
-    use {@link PossibleEffect#apply(LivingEntity, Function, RandomSource, LivingEntity, LivingEntity)} instead!
+     * use {@link PossibleEffect#apply(LivingEntity, Function, RandomSource, LivingEntity, LivingEntity)} instead!
      */
     @Deprecated
     public static void applyEffects(
@@ -156,10 +156,15 @@ public record PossibleEffect(Holder<MobEffect> potion,
         List<PossibleEffect> mergedList = new ArrayList<>();
         List<PossibleEffect> directMerged = new ArrayList<>(left);
         directMerged.addAll(right);
+        return internalMerge(mergeType, directMerged, mergedList);
+    }
+
+    static List<PossibleEffect> internalMerge(MergeType mergeType, List<PossibleEffect> directMerged, List<PossibleEffect> mergedList) {
         directMerged.forEach(possibleEffect -> {
             Optional<PossibleEffect> mergeWith =
                     mergedList.stream().filter(possibleEffect1 ->
                             possibleEffect1.potion().equals(possibleEffect.potion()) &&
+                            possibleEffect.targetSelf.isInitialized() &&
                             possibleEffect1.targetSelf().isTrue() == possibleEffect.targetSelf().isTrue() &&
                             (int) possibleEffect1.amplifier().getValue() == (int) possibleEffect.amplifier().getValue()
                     ).findFirst();
@@ -207,7 +212,7 @@ public record PossibleEffect(Holder<MobEffect> potion,
         return mergedList;
     }
 
-    public PossibleEffect initialize(PossibleEffect original, ModuleInstance moduleInstance) {
+    public static PossibleEffect initializeInternal(PossibleEffect original, ModuleInstance moduleInstance) {
         return new PossibleEffect(
                 original.potion(),
                 original.amplifier().initialize(moduleInstance),
@@ -221,5 +226,18 @@ public record PossibleEffect(Holder<MobEffect> potion,
         );
     }
 
+    public static List<PossibleEffect> initialize(List<PossibleEffect> original, ModuleInstance moduleInstance) {
+        List<PossibleEffect> mergedList = new ArrayList<>();
+        List<PossibleEffect> initializedEffects = new ArrayList<>();
+        for (PossibleEffect effect : original) {
+            initializedEffects.add(initializeInternal(effect, moduleInstance));
+        }
+        return internalMerge(MergeType.SMART, initializedEffects, mergedList);
+    }
+
     public static final StreamCodec<RegistryFriendlyByteBuf, PossibleEffect> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
+
+    @Override public PossibleEffect initialize(PossibleEffect property, ModuleInstance context) {
+        return initializeInternal(property, context);
+    }
 }

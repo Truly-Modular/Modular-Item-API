@@ -23,64 +23,70 @@ public class AbilityProperty extends CodecProperty<List<AbilityProperty.AbilityC
     public static Codec<Map<ItemUseAbility<?>, Object>> OLD_CODEC_RAW = new Codec<>() {
         @Override
         public <T> DataResult<T> encode(Map<ItemUseAbility<?>, Object> input, DynamicOps<T> ops, T prefix) {
-            Map<T, T> encodedMap = new LinkedHashMap<>();
             RecordBuilder<T> map = ops.mapBuilder();
 
             for (Map.Entry<ItemUseAbility<?>, Object> entry : input.entrySet()) {
                 ItemUseAbility<?> ability = entry.getKey();
                 Object data = entry.getValue();
 
-                // Retrieve the ability's registry key
                 ResourceLocation abilityId = RegistryInventory.ITEM_USE_ABILITY_MIAPI_REGISTRY.findKey(ability);
+
                 if (abilityId == null) {
-                    Miapi.LOGGER.error("Failed to encode ItemUseAbility: Ability not found in registry.");
+                    map = map.withErrorsFrom(DataResult.error(() -> "Failed to encode ItemUseAbility: Ability not found in registry."));
                     continue;
                 }
-
-                // Encode ability ID
                 DataResult<T> keyResult = Codec.STRING.encode(abilityId.toString(), ops, ops.empty());
-                if (keyResult.error().isPresent()) {
-                    Miapi.LOGGER.error("Failed to encode ItemUseAbility key: " + keyResult.error().get().message());
-                    continue;
-                }
-                if (keyResult.result().isEmpty()) {
-                    Miapi.LOGGER.error("Failed to encode ItemUseAbility key: " + abilityId);
-                    continue;
-                }
-
-                // Encode ability data)
                 DataResult<T> valueResult = DataResult.success(ability.encodeObject(ops, data));
-                if (valueResult.error().isPresent()) {
-                    Miapi.LOGGER.error("Failed to encode data for ability: " + abilityId + " - " + valueResult.error().get().message());
-                    continue;
-                }
-
-                encodedMap.put(keyResult.result().get(), valueResult.result().get());
-                map.add(keyResult.result().get(), valueResult.result().get());
-
+                map.add(keyResult, valueResult);
             }
+
             return map.build(prefix);
         }
-
 
         @Override
         public <T> DataResult<Pair<Map<ItemUseAbility<?>, Object>, T>> decode(DynamicOps<T> ops, T input) {
             Map<ItemUseAbility<?>, Object> abilityMap = new LinkedHashMap<>();
-            DataResult<MapLike<T>> map = ops.getMap(input);
-            if (map.error().isPresent()) {
-                return DataResult.error(() -> map.error().get().message());
+            List<String> errors = new ArrayList<>();
+
+            DataResult<MapLike<T>> mapResult = ops.getMap(input);
+
+            if (mapResult.error().isPresent()) {
+                return DataResult.error(() -> mapResult.error().get().message());
             }
-            ops.getMapValues(input).getOrThrow().toList().forEach((pair) -> {
-                String resourceLocation = Codec.STRING.decode(ops, pair.getFirst()).getOrThrow().getFirst();
-                ItemUseAbility<?> itemUseAbility = RegistryInventory.ITEM_USE_ABILITY_MIAPI_REGISTRY.get(resourceLocation);
-                if (itemUseAbility == null) {
-                    Miapi.LOGGER.error("can not find ItemUseAbility " + resourceLocation);
-                } else {
-                    Object data = itemUseAbility.decode(ops, pair.getSecond());
-                    abilityMap.put(itemUseAbility, data);
+
+            MapLike<T> map = mapResult.result().orElseThrow();
+
+            map.entries().forEach(pair -> {
+                DataResult<Pair<String, T>> keyResult = Codec.STRING.decode(ops, pair.getFirst());
+
+                if (keyResult.error().isPresent()) {
+                    errors.add("Failed to decode ItemUseAbility key: " + keyResult.error().get().message());
+                    return;
+                }
+
+                String resourceLocation = keyResult.result().orElseThrow().getFirst();
+                ItemUseAbility<?> ability = RegistryInventory.ITEM_USE_ABILITY_MIAPI_REGISTRY.get(resourceLocation);
+
+                if (ability == null) {
+                    errors.add("Cannot find ItemUseAbility: " + resourceLocation);
+                    return;
+                }
+
+                try {
+                    Object data = ability.decode(ops, pair.getSecond());
+                    abilityMap.put(ability, data);
+                } catch (Exception e) {
+                    errors.add("Failed to decode data for ItemUseAbility " + resourceLocation + ": " + e.getMessage());
                 }
             });
-            return DataResult.success(new Pair<>(abilityMap, input));
+
+            Pair<Map<ItemUseAbility<?>, Object>, T> result = new Pair<>(abilityMap, input);
+
+            if (!errors.isEmpty()) {
+                return DataResult.error(() -> String.join("; ", errors), result);
+            }
+
+            return DataResult.success(result);
         }
     };
 
@@ -162,7 +168,9 @@ public class AbilityProperty extends CodecProperty<List<AbilityProperty.AbilityC
     public static class AbilityContext<T> implements MergeAble<AbilityContext<T>>, InitializeAble<AbilityContext<T>> {
         public static final Map<ResourceLocation, MapCodec<? extends AbilityContext<?>>> ABILITY_CODECS = new ConcurrentHashMap<>();
         public static final Codec<AbilityContext<?>> CODEC =
-                ResourceLocation.CODEC.dispatch(
+                Miapi.registryDispatchCast(
+                        "type",
+                        "AbilityContext",
                         AbilityContext::abilityId,
                         AbilityContext::getCodecForType
                 );
