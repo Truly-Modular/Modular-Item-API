@@ -137,13 +137,9 @@ public class Miapi {
                 type -> DataResult.success(typeGetter.apply(type)),
                 id -> {
                     MapCodec<? extends T> value = getter.apply(id);
-
                     if (value == null) {
-                        return DataResult.error(() ->
-                                "Unknown registry entry for " + debugName + " '" + id + "'"
-                        );
+                        return DataResult.error(() -> "Unknown registry entry for " + debugName + " '" + id + "'");
                     }
-
                     return DataResult.success(value);
                 }
         );

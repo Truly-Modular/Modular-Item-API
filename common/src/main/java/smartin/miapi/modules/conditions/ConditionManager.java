@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 import smartin.miapi.Miapi;
 import smartin.miapi.modules.ModuleInstance;
 import smartin.miapi.modules.properties.util.ModuleProperty;
@@ -157,12 +158,39 @@ public class ConditionManager {
             return copy;
         }
 
+        public ConditionContext moveToModule(ModuleInstance moduleInstance) {
+            if (this.context.size() == 2 &&
+                this.context.containsKey(MODULE_CONDITION_CONTEXT) &&
+                this.context.containsKey(MODULE_PROPERTIES)) {
+                return moduleInstance.cache().getContext();
+            } else {
+                ConditionContext copy = new ConditionContext();
+
+                this.context.forEach((contextHolder, contextInfo) -> {
+                    if (!contextHolder.equals(MODULE_PROPERTIES) &&
+                        !contextHolder.equals(MODULE_CONDITION_CONTEXT)) {
+                        copy.context.put(contextHolder, contextHolder.copy(contextInfo));
+                    }
+                });
+
+                copy.setContext(MODULE_CONDITION_CONTEXT, moduleInstance);
+                copy.setContext(MODULE_PROPERTIES, moduleInstance.cache().getContext().getContext(MODULE_PROPERTIES).get());
+
+                return copy;
+            }
+        }
+
         public <T> void setContext(ContextManager<T> contextManger, T actualData) {
             context.put(contextManger, actualData);
         }
 
         public <T> Optional<T> getContext(ContextManager<T> contextManger) {
             return Optional.ofNullable((T) context.get(contextManger));
+        }
+
+        @Nullable
+        public <T> T getContextNullable(ContextManager<T> contextManger) {
+            return (T) context.get(contextManger);
         }
     }
 

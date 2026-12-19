@@ -8,8 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import smartin.miapi.Miapi;
 import smartin.miapi.modules.ModuleInstance;
 
-import java.util.Optional;
-
 /**
  * @header Other Module Condition
  * @description_start
@@ -39,13 +37,10 @@ public class OtherModuleModuleCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        Optional<ModuleInstance> optional = conditionContext.getContext(ConditionManager.MODULE_CONDITION_CONTEXT);
-        if (optional.isPresent()) {
-            ModuleInstance moduleInstance = optional.get();
+        ModuleInstance moduleInstance = conditionContext.getContextNullable(ConditionManager.MODULE_CONDITION_CONTEXT);
+        if (moduleInstance != null) {
             for (ModuleInstance otherInstance : moduleInstance.getRoot().getFlatList()) {
-                ConditionManager.ConditionContext copiedContext = conditionContext.copy();
-                copiedContext.setContext(ConditionManager.MODULE_CONDITION_CONTEXT, otherInstance);
-                copiedContext.setContext(ConditionManager.MODULE_PROPERTIES, otherInstance.cache().getPropertiesRaw(true));
+                ConditionManager.ConditionContext copiedContext = conditionContext.moveToModule(otherInstance);
                 if (condition.isAllowed(copiedContext)) {
                     return true;
                 }

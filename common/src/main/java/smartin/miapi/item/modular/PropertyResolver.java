@@ -8,6 +8,7 @@ import smartin.miapi.Miapi;
 import smartin.miapi.modules.ItemModule;
 import smartin.miapi.modules.ModuleInstance;
 import smartin.miapi.modules.ModuleInstanceLocalCache;
+import smartin.miapi.modules.conditions.ConditionManager;
 import smartin.miapi.modules.properties.util.MergeType;
 import smartin.miapi.modules.properties.util.ModuleProperty;
 import smartin.miapi.modules.properties.util.SourceSetter;
@@ -26,8 +27,12 @@ public class PropertyResolver {
      *
      * @param root the {@link ModuleInstance} to resolve for
      */
-    @ApiStatus.Internal
-    public static void resolve(ModuleInstance root) {
+    @ApiStatus.Internal public static void resolve(ModuleInstance root) {
+
+        //Map<String, Long> timings = new LinkedHashMap<>();
+        //long resolveStart = System.nanoTime();
+        //timings.put("cache-reset", System.nanoTime() - resolveStart);
+
         List<ModuleInstance> flatUnsorted = root.cache().allSubUnsortedModules();
         for (ModuleInstance instance : flatUnsorted) {
             ModuleInstanceLocalCache cache = instance.cache();
@@ -38,19 +43,48 @@ public class PropertyResolver {
         for (Tuple<ResourceLocation, PropertyProvider> pair : registry) {
             PropertyProvider provider = pair.getB();
             List<ModuleInstance> flat = root.getFlatList();
+            //String id = pair.getA().toString();
+
+            //long start = System.nanoTime();
             for (ModuleInstance instance : flat) {
                 ModuleInstanceLocalCache cache = instance.cache();
 
                 Map<ModuleProperty<?>, Object> current = cache.getPropertiesRaw(true);
+                if (provider instanceof ConcurrentPropertyProvider concurrent) {
+                    concurrent.resolve(current, instance);
+                    cache.getContext().setContext(ConditionManager.MODULE_PROPERTIES, cache.properties);
+                    cache.tags = null;
+                    continue;
+                }
 
-                Map<ModuleProperty<?>, Object> next =
-                        provider.resolve(instance, current);
+                Map<ModuleProperty<?>, Object> next = provider.resolve(instance, current);
 
                 if (next != null) {
                     cache.properties = new ConcurrentHashMap<>(next);
+                    cache.getContext().setContext(ConditionManager.MODULE_PROPERTIES, cache.properties);
+                    cache.tags = null;
                 }
             }
+            //timings.put("provider/" + id, System.nanoTime() - start);
         }
+
+        /*
+        timings.put("synergy condition", SynergyManager.synergyConditionNanos);
+        SynergyManager.synergyConditionNanos = 0;
+
+        timings.put("synergy apply", SynergyManager.synergyHolderApplyNanos);
+        SynergyManager.synergyHolderApplyNanos = 0;
+        timings.put("total", System.nanoTime() - resolveStart);
+
+        Miapi.LOGGER.info("[PropertyResolver] modules={} timings={}", flatUnsorted.size(), formatTimings(timings));
+        Miapi.LOGGER.info(ConditionProfiler.report());
+         */
+    }
+
+    private static String formatTimings(Map<String, Long> timings) {
+        StringJoiner result = new StringJoiner(", ");
+        timings.forEach((key, nanos) -> result.add(key + "=" + String.format(Locale.ROOT, "%.3fms", nanos / 1_000_000.0)));
+        return result.toString();
     }
 
     /**
@@ -92,15 +126,19 @@ public class PropertyResolver {
     }
 
     public static Map<ModuleProperty<?>, Object> merge(Map<ModuleProperty<?>, Object> old, Map<ModuleProperty<?>, Object> toMerge, MergeType mergeType) {
-        Map<ModuleProperty<?>, Object> merged = new LinkedHashMap<>(old);
+        Map<ModuleProperty<?>, Object> merged = new HashMap<>(old);
+        return mergeMutable(merged, toMerge, mergeType);
+    }
+
+    public static Map<ModuleProperty<?>, Object> mergeMutable(Map<ModuleProperty<?>, Object> mutable, Map<ModuleProperty<?>, Object> toMerge, MergeType mergeType) {
         toMerge.forEach(((property, element) -> {
-            if (merged.containsKey(property)) {
-                merged.put(property, ItemModule.merge(property, merged.get(property), element, mergeType));
+            if (mutable.containsKey(property)) {
+                mutable.put(property, ItemModule.merge(property, mutable.get(property), element, mergeType));
             } else {
-                merged.put(property, element);
+                mutable.put(property, element);
             }
         }));
-        return merged;
+        return mutable;
     }
 
     public static Map<ModuleProperty<?>, Object> setSource(Map<ModuleProperty<?>, Object> toConvert, Optional<Component> source) {
@@ -127,5 +165,13 @@ public class PropertyResolver {
      */
     public interface PropertyProvider {
         Map<ModuleProperty<?>, Object> resolve(ModuleInstance moduleInstance, Map<ModuleProperty<?>, Object> properties);
+    }
+
+    public interface ConcurrentPropertyProvider extends PropertyProvider {
+        default Map<ModuleProperty<?>, Object> resolve(ModuleInstance moduleInstance, Map<ModuleProperty<?>, Object> properties) {
+            return properties;
+        }
+
+        void resolve(Map<ModuleProperty<?>, Object> mutableMap, ModuleInstance moduleInstance);
     }
 }

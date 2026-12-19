@@ -11,7 +11,6 @@ import smartin.miapi.material.base.Material;
 import smartin.miapi.modules.ModuleInstance;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * @header Material Group Condition
@@ -42,9 +41,8 @@ public class MaterialGroupCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        Optional<ModuleInstance> moduleOptional = conditionContext.getContext(ConditionManager.MODULE_CONDITION_CONTEXT);
-        if (moduleOptional.isPresent()) {
-            ModuleInstance moduleInstance = moduleOptional.get();
+        ModuleInstance moduleInstance = conditionContext.getContextNullable(ConditionManager.MODULE_CONDITION_CONTEXT);
+        if (moduleInstance != null) {
             List<Component> reasons = conditionContext.failReasons;
             if (MaterialProperty.getMaterial(moduleInstance) instanceof Material material && material.getGroups().contains(materialGroup)) {
                 return true;

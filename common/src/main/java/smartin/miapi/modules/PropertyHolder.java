@@ -144,6 +144,18 @@ public class PropertyHolder {
         return newMap;
     }
 
+    public void applyMutable(Map<ModuleProperty<?>, Object> mutableMap, Optional<Component> component) {
+        remove.forEach(mutableMap::remove);
+        PropertyResolver.setSource(merge, component).forEach((key, value) -> {
+            if (mutableMap.containsKey(key)) {
+                mutableMap.put(key, ItemModule.merge(key, mutableMap.get(key), value, MergeType.SMART));
+            } else {
+                mutableMap.put(key, value);
+            }
+        });
+        mutableMap.putAll(PropertyResolver.setSource(replace, component));
+    }
+
     private static JsonElement removeJsonNulls(JsonElement element) {
         if (element.isJsonObject()) {
             JsonObject result = new JsonObject();

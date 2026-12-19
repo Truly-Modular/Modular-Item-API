@@ -10,3 +10,4 @@
 - fixed encoding and decoding issues related to potion merging
 - fixed issues in ability debugging
 - fixed attribute stat displays
+- 90% time reduction in condition evaluation and property resolve

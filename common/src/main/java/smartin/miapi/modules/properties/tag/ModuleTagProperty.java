@@ -18,10 +18,8 @@ import smartin.miapi.modules.properties.util.ModuleProperty;
 import smartin.miapi.registries.RegistryInventory;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 
 public class ModuleTagProperty extends CodecProperty<List<String>> {
@@ -32,40 +30,30 @@ public class ModuleTagProperty extends CodecProperty<List<String>> {
     public ModuleTagProperty() {
         super(CODEC);
         property = this;
-        PropertyResolver.register(Miapi.id("material_property"), (moduleInstance, oldMap) -> {
-            Material material = MaterialProperty.getMaterial(moduleInstance);
-            Map<ModuleProperty<?>, Object> returnMap = new HashMap<>(oldMap);
-            if (material != null) {
-                List<String> keys = getTags(moduleInstance);
-                if (keys.isEmpty()) {
-                    return returnMap;
-                }
-                if (moduleInstance.getModule() != null) {
-                    List<String> newKeys = new ArrayList<>();
-                    newKeys.add(moduleInstance.getModule().id().toString());
-                    newKeys.addAll(keys);
-                    keys = newKeys;
-                }
-                keys = keys.stream().distinct().collect(Collectors.toList());
-                for (String key : keys) {
-                    Map<ModuleProperty<?>, Object> materialProperties = PropertyResolver
-                            .setSource(
-                                    material.materialProperties(key),
-                                    Component.translatable("miapi.property.source.material", material.getTranslation().getString()).withStyle(ChatFormatting.DARK_GRAY));
-                    if (!materialProperties.isEmpty()) {
-                        returnMap = PropertyResolver.merge(returnMap, materialProperties, MergeType.SMART);
+        PropertyResolver.register(Miapi.id("material_property"), (PropertyResolver.ConcurrentPropertyProvider)
+                (mutable, moduleInstance) -> {
+                    Material material = MaterialProperty.getMaterial(moduleInstance);
+                    if (material != null) {
+                        List<String> keys = getTags(moduleInstance);
+                        if (keys.isEmpty()) {
+                            return;
+                        }
+                        for (String key : keys) {
+                            mergePropertiesFromKey(mutable, key, material);
+                        }
+                        mergePropertiesFromKey(mutable, moduleInstance.moduleId().toString(), material);
                     }
-                }
-                Map<ModuleProperty<?>, Object> materialProperties = PropertyResolver
-                        .setSource(
-                                material.materialProperties(moduleInstance.moduleId().toString()),
-                                Component.translatable("miapi.property.source.material", material.getTranslation().getString()).withStyle(ChatFormatting.DARK_GRAY));
-                if (!materialProperties.isEmpty()) {
-                    returnMap = PropertyResolver.merge(returnMap, materialProperties, MergeType.SMART);
-                }
-            }
-            return returnMap;
-        }, List.of(Miapi.id("skin"), Miapi.id("synergies")));
+                }, List.of(Miapi.id("skin"), Miapi.id("synergies")));
+        //ModularItemCache.MODULE_CACHE_SUPPLIER.put(KEY.toString(), MaterialProperty::getMaterialRaw);
+    }
+
+    private static void mergePropertiesFromKey(Map<ModuleProperty<?>, Object> mutable, String key, Material material) {
+        Map<ModuleProperty<?>, Object> materialProperties = PropertyResolver.setSource(
+                material.materialProperties(key),
+                Component.translatable("miapi.property.source.material", material.getTranslation().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        if (!materialProperties.isEmpty()) {
+            PropertyResolver.mergeMutable(mutable, materialProperties, MergeType.SMART);
+        }
     }
 
 
@@ -77,6 +65,13 @@ public class ModuleTagProperty extends CodecProperty<List<String>> {
     }
 
     public static List<String> getTags(ModuleInstance instance) {
+        if (instance.cache().tags == null) {
+            instance.cache().tags = calculate(instance);
+        }
+        return instance.cache().tags;
+    }
+
+    private static List<String> calculate(ModuleInstance instance) {
         List<String> tags = new ArrayList<>(property.getData(instance).orElse(new ArrayList<>()));
         tags.addAll(ModuleTagLegacyProperty.getTags(instance));
         tags.addAll(ModuleTagMaterialLegacyProperty.getTags(instance));
@@ -97,7 +92,8 @@ public class ModuleTagProperty extends CodecProperty<List<String>> {
         return tags.stream().distinct().toList();
     }
 
-    public static List<String> getTags(Map<ModuleProperty<?>, Object> properties, CodecProperty<List<String>> property) {
+    public static List<String> getTags
+            (Map<ModuleProperty<?>, Object> properties, CodecProperty<List<String>> property) {
         List<String> tags = (List<String>) properties.get(property);
         if (tags == null) {
             return List.of();

@@ -15,6 +15,7 @@ import smartin.miapi.material.MaterialProperty;
 import smartin.miapi.material.base.Material;
 import smartin.miapi.modules.cache.DataCache;
 import smartin.miapi.modules.cache.ModularItemCache;
+import smartin.miapi.modules.conditions.ConditionManager;
 import smartin.miapi.modules.properties.slot.SlotProperty;
 import smartin.miapi.modules.properties.util.MergeType;
 import smartin.miapi.modules.properties.util.ModuleProperty;
@@ -42,6 +43,15 @@ public class ModuleInstanceLocalCache {
     volatile private List<ModuleInstance> sortedChildren;
     private final Object childrenLock = new Object();
     volatile private long lastClear = ModularItemCache.lastClearTimeStamp;
+    volatile ConditionManager.ConditionContext context;
+    public volatile List<String> tags;
+
+    public ConditionManager.ConditionContext getContext() {
+        if (context == null) {
+            context = ConditionManager.moduleContext(record, properties != null ? Map.of() : properties);
+        }
+        return context;
+    }
 
     public ItemModule getModule() {
         confirmTime();

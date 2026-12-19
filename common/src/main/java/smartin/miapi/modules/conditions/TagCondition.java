@@ -11,7 +11,6 @@ import smartin.miapi.modules.properties.util.ModuleProperty;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * @header Tag Condition
@@ -42,9 +41,8 @@ public class TagCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        Optional<Map<ModuleProperty<?>, Object>> propertyMapOptional = conditionContext.getContext(ConditionManager.MODULE_PROPERTIES);
-        if (propertyMapOptional.isPresent()) {
-            Map<ModuleProperty<?>, Object> propertyMap = propertyMapOptional.get();
+        Map<ModuleProperty<?>, Object> propertyMap = conditionContext.getContextNullable(ConditionManager.MODULE_PROPERTIES);
+        if (propertyMap != null) {
             List<String> tags = ModuleTagProperty.getTags(propertyMap);
             if (tags.contains(tag)) {
                 return true;

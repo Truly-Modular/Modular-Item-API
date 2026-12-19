@@ -11,11 +11,9 @@ import smartin.miapi.modules.ItemModule;
 import smartin.miapi.modules.ModuleInstance;
 import smartin.miapi.registries.RegistryInventory;
 
-import java.util.Optional;
 /**
  * @header Module Type Condition
- * @description_start
- * this condition if the associated module instance uses this module
+ * @description_start this condition if the associated module instance uses this module
  * Supports custom error
  * @desciption_end
  * @path /data_types/condition/module
@@ -43,10 +41,9 @@ public class ModuleTypeCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        Optional<ModuleInstance> optional = conditionContext.getContext(ConditionManager.MODULE_CONDITION_CONTEXT);
-        if (optional.isPresent() && module != null) {
-            ModuleInstance moduleInstance = optional.get();
-            return moduleInstance.getModule().equals(module);
+        ModuleInstance optional = conditionContext.getContextNullable(ConditionManager.MODULE_CONDITION_CONTEXT);
+        if (optional.getModule() == module){
+            return true;
         }
         return false;
     }

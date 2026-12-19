@@ -45,9 +45,7 @@ public class ChildCondition implements ModuleCondition {
             ModuleInstance moduleInstance = optional.get();
             for (ModuleInstance otherInstance : moduleInstance.cache().getSortedChildren()) {
                 assert otherInstance.getParent() != null;
-                ConditionManager.ConditionContext copiedContext = conditionContext.copy();
-                copiedContext.setContext(ConditionManager.MODULE_CONDITION_CONTEXT, otherInstance);
-                copiedContext.setContext(ConditionManager.MODULE_PROPERTIES, otherInstance.cache().getPropertiesRaw(true));
+                ConditionManager.ConditionContext copiedContext = conditionContext.moveToModule(otherInstance);
                 if (condition.isAllowed(copiedContext)) {
                     return true;
                 }

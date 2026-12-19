@@ -19,7 +19,6 @@ import smartin.miapi.mixin.client.ClientAdvancementManagerAccessor;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * @header Advancement Condition
@@ -50,9 +49,8 @@ public class AdvancementCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        Optional<Player> playerOptional = conditionContext.getContext(ConditionManager.PLAYER_CONTEXT);
-        if (playerOptional.isPresent()) {
-            Player player = playerOptional.get();
+        Player player = conditionContext.getContextNullable(ConditionManager.PLAYER_CONTEXT);
+        if (player != null) {
             List<Component> reasons = conditionContext.failReasons;
             if (advancement != null) {
                 AdvancementHolder advancement1 = getAdvancement(advancement);

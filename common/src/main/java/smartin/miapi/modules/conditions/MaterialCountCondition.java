@@ -6,16 +6,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
 import smartin.miapi.Miapi;
-import smartin.miapi.modules.ModuleInstance;
-import smartin.miapi.material.base.Material;
 import smartin.miapi.material.MaterialProperty;
+import smartin.miapi.material.base.Material;
+import smartin.miapi.modules.ModuleInstance;
 
 import java.util.List;
-import java.util.Optional;
+
 /**
  * @header Material Count Condition
- * @description_start
- * this condition checks if the item has a certain material a certain amount of times
+ * @description_start this condition checks if the item has a certain material a certain amount of times
  * Supports custom error
  * @desciption_end
  * @path /data_types/condition/material_count
@@ -49,9 +48,8 @@ public class MaterialCountCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        Optional<ModuleInstance> optional = conditionContext.getContext(ConditionManager.MODULE_CONDITION_CONTEXT);
-        if (optional.isPresent()) {
-            ModuleInstance moduleInstance = optional.get();
+        ModuleInstance moduleInstance = conditionContext.getContextNullable(ConditionManager.MODULE_CONDITION_CONTEXT);
+        if (moduleInstance != null) {
             Material material1 = MaterialProperty.MATERIAL_REGISTRY.get(material);
             if (material1 != null && count >= getCount(moduleInstance, material1)) {
                 return true;

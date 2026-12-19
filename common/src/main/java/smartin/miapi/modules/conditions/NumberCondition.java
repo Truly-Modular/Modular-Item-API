@@ -9,12 +9,9 @@ import smartin.miapi.Miapi;
 import smartin.miapi.item.modular.StatResolver;
 import smartin.miapi.modules.ModuleInstance;
 
-import java.util.Optional;
-
 /**
  * @header Number Condition
- * @description_start
- * this condition inverses another condition
+ * @description_start this condition inverses another condition
  * Supports custom error
  * @desciption_end
  * @path /data_types/condition/number
@@ -33,10 +30,10 @@ public record NumberCondition(String condition, Component error) implements Modu
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        Optional<ModuleInstance> moduleInstance = conditionContext.getContext(ConditionManager.MODULE_CONDITION_CONTEXT);
-        if (moduleInstance.isPresent()) {
-            double result = StatResolver.resolveDouble(condition, moduleInstance.get());
-            moduleInstance.get().cache().clear();
+        ModuleInstance moduleInstance = conditionContext.getContextNullable(ConditionManager.MODULE_CONDITION_CONTEXT);
+        if (moduleInstance != null) {
+            double result = StatResolver.resolveDouble(condition, moduleInstance);
+            moduleInstance.cache().clear();
             if (result > 0) {
                 return true;
             }

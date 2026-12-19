@@ -30,13 +30,12 @@ public class AndCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        boolean isAllowed = true;
         for (ModuleCondition condition : conditions) {
             if (!condition.isAllowed(conditionContext)) {
-                isAllowed = false;
+                return false;
             }
         }
-        return isAllowed;
+        return true;
     }
 
     @Override

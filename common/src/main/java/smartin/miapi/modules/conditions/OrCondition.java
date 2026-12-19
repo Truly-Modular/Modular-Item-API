@@ -31,13 +31,12 @@ public class OrCondition implements ModuleCondition {
 
     @Override
     public boolean isAllowed(ConditionManager.ConditionContext conditionContext) {
-        boolean isAllowed = false;
         for (ModuleCondition condition : conditions) {
             if (condition.isAllowed(conditionContext)) {
-                isAllowed = true;
+                return true;
             }
         }
-        return isAllowed;
+        return false;
     }
 
     @Override
