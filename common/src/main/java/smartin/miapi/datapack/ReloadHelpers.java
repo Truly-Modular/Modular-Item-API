@@ -18,6 +18,7 @@ import smartin.miapi.modules.properties.inventory.InventoryType;
 import smartin.miapi.modules.properties.inventory.ItemInventoryManager;
 import smartin.miapi.modules.synergies.SynergyManager;
 import smartin.miapi.registries.RegistryInventory;
+import smartin.miapi.stat.api.StatGroupData;
 
 public class ReloadHelpers {
     /**
@@ -71,6 +72,7 @@ public class ReloadHelpers {
                 .codec(DatapackComposite.DATA_PACK_CODEC,
                         (isClient, path, data, registryAccess) -> DatapackComposite.DATA_COMPOSITE_REGISTRY.put(path, data))
                 .register();
+        StatGroupData.setup();
         ReloadHandlerBuilder
                 .builder("miapi/modular_converter")
                 .clear(ItemToModularConverter.regexes::clear)

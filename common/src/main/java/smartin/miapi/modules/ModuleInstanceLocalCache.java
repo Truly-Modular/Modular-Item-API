@@ -335,6 +335,10 @@ public class ModuleInstanceLocalCache {
         }
     }
 
+    public void updateStackNoCacheUpdate(ItemStack itemStack) {
+        this.last = itemStack;
+    }
+
     public void confirmTime() {
         long global = ModularItemCache.lastClearTimeStamp;
         if (this.lastClear != global) {

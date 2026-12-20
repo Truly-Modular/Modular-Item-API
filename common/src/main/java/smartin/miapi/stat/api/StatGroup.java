@@ -3,10 +3,10 @@ package smartin.miapi.stat.api;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import smartin.miapi.Miapi;
-import smartin.miapi.registries.MiapiRegistry;
+import smartin.miapi.registries.DatapackMiapiRegistry;
 
 public class StatGroup {
-    public static final MiapiRegistry<StatGroup> STAT_GROUP_REGISTRY = MiapiRegistry.getInstance(StatGroup.class);
+    public static final DatapackMiapiRegistry<StatGroup> STAT_GROUP_REGISTRY = DatapackMiapiRegistry.getInstance(StatGroup.class);
 
 
     public static StatGroup getOrRegister(ResourceLocation id) {

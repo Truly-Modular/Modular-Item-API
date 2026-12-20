@@ -1,6 +1,8 @@
 package smartin.miapi.mixin.item;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
@@ -26,6 +28,7 @@ import smartin.miapi.item.FakeItemManager;
 import smartin.miapi.item.ModularItemStackConverter;
 import smartin.miapi.item.modular.ModularItem;
 import smartin.miapi.item.modular.VisualModularItem;
+import smartin.miapi.modules.ItemModule;
 import smartin.miapi.modules.properties.AssumeItemIdentityProperty;
 import smartin.miapi.modules.properties.FakeItemTagProperty;
 import smartin.miapi.modules.properties.LoreProperty;
@@ -77,6 +80,19 @@ public abstract class MiapiItemStackMixin {
             }
         }
         return original;
+    }
+
+    @WrapMethod(
+            method = "Lnet/minecraft/world/item/ItemStack;copy()Lnet/minecraft/world/item/ItemStack;"
+    )
+    private ItemStack cacheMiningSpeed(
+            Operation<ItemStack> original
+    ) {
+        ItemStack itemStack = original.call();
+        if(VisualModularItem.isModularItemNoComponent(itemStack)) {
+            ItemModule.getModules(itemStack).cache().updateStackNoCacheUpdate(itemStack);
+        }
+        return itemStack;
     }
 
     @Inject(method = "copy", at = @At("RETURN"))

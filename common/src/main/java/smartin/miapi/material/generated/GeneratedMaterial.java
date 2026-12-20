@@ -71,8 +71,8 @@ public class GeneratedMaterial implements Material {
                             .fieldOf("ingredient").
                             forGetter(m -> m.ingredient),
                     ItemStack.CODEC
-                            .fieldOf("sword")
-                            .forGetter(m -> m.swordItem == null ? m.swordItem.getDefaultInstance() : ItemStack.EMPTY),
+                            .optionalFieldOf("sword", ItemStack.EMPTY)
+                            .forGetter(m -> m.swordItem == null ? null : m.swordItem.getDefaultInstance()),
                     Codec.list(ItemStack.CODEC)
                             .fieldOf("toolItems")
                             .forGetter(m -> m.toolItems.stream().map(Item::getDefaultInstance).toList()),
@@ -87,9 +87,9 @@ public class GeneratedMaterial implements Material {
                             .forGetter(m -> m.smithingParent),
                     ItemStack.CODEC
                             .optionalFieldOf("smithing_template", ItemStack.EMPTY)
-                            .forGetter(m -> m.swordItem.getDefaultInstance())
+                            .forGetter(m -> m.smithingTemplate.isEmpty() ? null : m.smithingTemplate)
             ).apply(instance, (itemstack, additionalIngredient, swordItem, toolItems, armorItems, armor, smithingKey, smithingItem) -> {
-                GeneratedMaterial material = new GeneratedMaterial(itemstack, additionalIngredient, ((SwordItem) (swordItem.getItem())).getTier(),
+                GeneratedMaterial material = new GeneratedMaterial(itemstack, additionalIngredient, ((SwordItem) (swordItem != null ? ItemStack.EMPTY : swordItem.getItem())).getTier(),
                         toolItems.stream()
                                 .filter(stack -> stack.getItem() instanceof TieredItem)
                                 .map(itemStack -> (TieredItem) itemStack.getItem()).toList(),

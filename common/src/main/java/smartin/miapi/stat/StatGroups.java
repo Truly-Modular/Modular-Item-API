@@ -18,7 +18,7 @@ public class StatGroups {
 
     public static final StatGroup MINING_GROUP = StatGroup.getOrRegister(Miapi.id("mining"), 8);
 
-    public static final StatGroup ARMOR = StatGroup.getOrRegister(Miapi.id("armor"), 9);
+    public static final StatGroup ARMOR = StatGroup.getOrRegister(Miapi.id("armor"), 5);
 
     public static final StatGroup MISC = StatGroup.getOrRegister(Miapi.id("misc"), 10);
 

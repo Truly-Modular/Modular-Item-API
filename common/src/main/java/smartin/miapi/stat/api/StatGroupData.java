@@ -3,6 +3,7 @@ package smartin.miapi.stat.api;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
+import smartin.miapi.datapack.ReloadHandlerBuilder;
 
 public record StatGroupData(
         double priority
@@ -20,9 +21,18 @@ public record StatGroupData(
             return existing;
         }
 
-        return StatGroup.STAT_GROUP_REGISTRY.register(
+        return StatGroup.STAT_GROUP_REGISTRY.registerTemporary(
                 id,
                 new StatGroup(id, priority)
         );
+    }
+
+    public static void setup(){
+        ReloadHandlerBuilder
+                .builder("miapi/stat_groups")
+                .clear(StatGroup.STAT_GROUP_REGISTRY::clearTemporary)
+                .codec(CODEC,
+                        (isClient, path, data, registryAccess) -> data.setupAndRegister(path))
+                .register();
     }
 }

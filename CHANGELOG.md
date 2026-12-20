@@ -11,3 +11,4 @@
 - fixed issues in ability debugging
 - fixed attribute stat displays
 - 90% time reduction in condition evaluation and property resolve
+- fixed issue with generated material server - client sync
