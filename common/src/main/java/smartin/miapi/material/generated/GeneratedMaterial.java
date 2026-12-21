@@ -59,8 +59,9 @@ public class GeneratedMaterial implements Material {
     Component name = null;
     public Map<String, Map<ModuleProperty<?>, Object>> properties = new HashMap<>();
     SmithingMode smithingMode = SmithingMode.NONE;
-    ItemStack smithingTemplate = ItemStack.EMPTY;
+    Optional<ItemStack> smithingTemplate = Optional.empty();
     Optional<Float> armorHardness = Optional.empty();
+    List<String> guiGroups = null;
 
     public static Codec<GeneratedMaterial> CODEC = RecordCodecBuilder.create((instance) ->
             instance.group(
@@ -71,8 +72,8 @@ public class GeneratedMaterial implements Material {
                             .fieldOf("ingredient").
                             forGetter(m -> m.ingredient),
                     ItemStack.CODEC
-                            .optionalFieldOf("sword", ItemStack.EMPTY)
-                            .forGetter(m -> m.swordItem == null ? null : m.swordItem.getDefaultInstance()),
+                            .fieldOf("sword")
+                            .forGetter(m -> m.swordItem.getDefaultInstance()),
                     Codec.list(ItemStack.CODEC)
                             .fieldOf("toolItems")
                             .forGetter(m -> m.toolItems.stream().map(Item::getDefaultInstance).toList()),
@@ -86,10 +87,10 @@ public class GeneratedMaterial implements Material {
                             .optionalFieldOf("smithing_key")
                             .forGetter(m -> m.smithingParent),
                     ItemStack.CODEC
-                            .optionalFieldOf("smithing_template", ItemStack.EMPTY)
-                            .forGetter(m -> m.smithingTemplate.isEmpty() ? null : m.smithingTemplate)
+                            .optionalFieldOf("smithing_template")
+                            .forGetter(m -> m.smithingTemplate)
             ).apply(instance, (itemstack, additionalIngredient, swordItem, toolItems, armorItems, armor, smithingKey, smithingItem) -> {
-                GeneratedMaterial material = new GeneratedMaterial(itemstack, additionalIngredient, ((SwordItem) (swordItem != null ? ItemStack.EMPTY : swordItem.getItem())).getTier(),
+                GeneratedMaterial material = new GeneratedMaterial(itemstack, additionalIngredient, ((SwordItem) swordItem.getItem()).getTier(),
                         toolItems.stream()
                                 .filter(stack -> stack.getItem() instanceof TieredItem)
                                 .map(itemStack -> (TieredItem) itemStack.getItem()).toList(),
@@ -97,7 +98,7 @@ public class GeneratedMaterial implements Material {
                                 .filter(stack -> stack.getItem() instanceof ArmorItem)
                                 .map(itemStack -> (ArmorItem) itemStack.getItem()).toList()
                 );
-                smithingKey.ifPresent(location -> material.setSmithingMaterial(location, Ingredient.of(smithingItem)));
+                smithingItem.ifPresent(itemStack -> smithingKey.ifPresent(location -> material.setSmithingMaterial(location, Ingredient.of(itemStack))));
                 armor.ifPresent(aFloat -> material.stats.put("armor_hardness", (double) aFloat));
                 return material;
             }));
@@ -250,7 +251,7 @@ public class GeneratedMaterial implements Material {
                 if (ingredient.getItems() != null &&
                     ingredient.getItems()[0] != null &&
                     !ingredient.getItems()[0].isEmpty()) {
-                    smithingTemplate = ingredient.getItems()[0];
+                    smithingTemplate = Optional.of(ingredient.getItems()[0]);
                     //this.groups = List.of("smithing", Component.translatable("miapi.template.source", smithingTemplate.getDisplayName()).getString());
                 }
             }
@@ -266,7 +267,7 @@ public class GeneratedMaterial implements Material {
     @Override
     public Component getTranslation() {
         if (this.name == null) {
-            this.name = Component.translatable("miapi.material." + getStringID(), Component.literal(NamingUtil.generateTranslation(toolItems, mainIngredient)));
+            this.name = Component.translatableWithFallback("miapi.material." + getStringID(), NamingUtil.generateTranslation(toolItems, mainIngredient));
         }
         return this.name;
     }
@@ -303,6 +304,14 @@ public class GeneratedMaterial implements Material {
     @Override
     public List<String> getGroups() {
         return groups;
+    }
+
+    @Override
+    public List<String> getGuiGroups() {
+        if (guiGroups == null) {
+            guiGroups = groups.stream().filter(a -> !a.equals(key.toString())).collect(Collectors.toList());
+        }
+        return guiGroups;
     }
 
     @Environment(EnvType.CLIENT)
@@ -383,7 +392,7 @@ public class GeneratedMaterial implements Material {
                 return -1.0;
             }
         } else {
-            if (itemStack.getItem().equals(smithingTemplate.getItem())) {
+            if (smithingTemplate.isPresent() && itemStack.getItem().equals(smithingTemplate.get().getItem())) {
                 return 1.0;
             }
             if (mainIngredient.getItem().equals(itemStack.getItem())) {

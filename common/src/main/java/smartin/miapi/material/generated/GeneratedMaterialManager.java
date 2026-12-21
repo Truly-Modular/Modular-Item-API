@@ -37,6 +37,9 @@ public class GeneratedMaterialManager {
             } else {
                 try {
                     SmithingRecipeUtil.setupSmithingRecipe(generatedMaterials, true, (material) -> {
+                        if(MATERIAL_REGISTRY.containsKey(material.getID())){
+                            MATERIAL_REGISTRY.remove(material.getID());
+                        }
                         MATERIAL_REGISTRY.register(material.getID(), material);
                     }, registryAccess, null);
                 } catch (RuntimeException e) {
@@ -52,6 +55,9 @@ public class GeneratedMaterialManager {
                             material.setupClient();
                             if (verboseLogging()) {
                                 Miapi.LOGGER.info("wood/stone " + material.getTranslation().getString());
+                            }
+                            if(MATERIAL_REGISTRY.containsKey(material.getID())){
+                                MATERIAL_REGISTRY.remove(material.getID());
                             }
                             MATERIAL_REGISTRY.register(material.getID(), material);
                         }
@@ -282,6 +288,9 @@ public class GeneratedMaterialManager {
             }
             SmithingRecipeUtil.setupSmithingRecipe(generatedMaterials, false, (material -> {
                 if (material != null) {
+                    if(MATERIAL_REGISTRY.containsKey(material.getID())){
+                        MATERIAL_REGISTRY.remove(material.getID());
+                    }
                     MATERIAL_REGISTRY.register(material.getID(), material);
                     MiapiEvents.GENERATE_MATERIAL_CONVERTERS.invoker().generated(material, material.toolItems, material.armorItems, false);
                 }

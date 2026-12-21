@@ -80,9 +80,7 @@ import smartin.miapi.registries.RegistryInventory;
 import smartin.miapi.stat.standardui.StandardUIImpl;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -286,25 +284,22 @@ public class Miapi {
         });
         BlueprintManager.setup();
         LootHelper.setup();
-        ReloadEvents.POST.subscribe(new ReloadEvents.EventListener() {
-            @Override
-            public void onEvent(boolean isClient, @Nullable RegistryAccess registryAccess, Consumer<CompletableFuture<?>> worker) {
-                if (Miapi.server != null) {
-                    Miapi.server.getPlayerList().getPlayers().forEach(p -> {
-                        p.getInventory().setChanged();
-                        CompoundTag tag = new CompoundTag();
-                        if (p.save(tag)) {
-                            p.load(tag);
+        ReloadEvents.POST.subscribe((isClient, registryAccess, worker) -> {
+            if (Miapi.server != null) {
+                Miapi.server.getPlayerList().getPlayers().forEach(p -> {
+                    p.getInventory().setChanged();
+                    CompoundTag tag = new CompoundTag();
+                    if (p.save(tag)) {
+                        p.load(tag);
+                    }
+                    Arrays.stream(EquipmentSlot.values()).forEach(equipmentSlot -> {
+                        ItemStack stack = p.getItemBySlot(equipmentSlot);
+                        if (ModularItem.isModularItem(stack)) {
+                            ComponentApplyProperty.updateItemStack(stack, p.registryAccess());
+                            p.equipmentHasChanged(p.getItemBySlot(equipmentSlot), p.getItemBySlot(equipmentSlot));
                         }
-                        Arrays.stream(EquipmentSlot.values()).forEach(equipmentSlot -> {
-                            ItemStack stack = p.getItemBySlot(equipmentSlot);
-                            if (ModularItem.isModularItem(stack)) {
-                                ComponentApplyProperty.updateItemStack(stack, p.registryAccess());
-                                p.equipmentHasChanged(p.getItemBySlot(equipmentSlot), p.getItemBySlot(equipmentSlot));
-                            }
-                        });
                     });
-                }
+                });
             }
         });
     }
