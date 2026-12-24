@@ -1,5 +1,6 @@
 package smartin.miapi.item;
 
+import dev.architectury.event.EventResult;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.Item;
@@ -7,10 +8,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import smartin.miapi.Miapi;
 import smartin.miapi.datapack.ReloadEvents;
+import smartin.miapi.events.MiapiEvents;
 import smartin.miapi.item.modular.ModularItem;
 import smartin.miapi.registries.RegistryInventory;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The ModularItemStackConverter class provides a mechanism to convert an ItemStack into its modular version.
@@ -18,7 +21,17 @@ import java.util.*;
  */
 public class ModularItemStackConverter {
     public static Map<ItemStack, RegistryOps.RegistryInfoLookup> lookupMap = new WeakHashMap<>();
-    private static Map<Item, ItemStack> nonModifiedConverter = new HashMap<>();
+    private static final Map<Item, ItemStack> nonModifiedConverter = new ConcurrentHashMap<>();
+    private static final Set<Item> rejectedWithoutPatch = ConcurrentHashMap.newKeySet();
+
+    static {
+        MiapiEvents.CLEAR_CACHE.register(new MiapiEvents.EmptyEvent() {
+            @Override public EventResult onReload() {
+                clearCaches();
+                return EventResult.pass();
+            }
+        });
+    }
 
     /**
      * A list of ModularConverter instances that will be used to convert the ItemStack.
@@ -42,9 +55,24 @@ public class ModularItemStackConverter {
             return original;
         }
         if (original.getComponentsPatch().isEmpty()) {
-            return nonModifiedConverter.computeIfAbsent(original.getItem(), i -> actualConvert(original));
+            Item item = original.getItem();
+            if (rejectedWithoutPatch.contains(item)) {
+                return original;
+            }
+            ItemStack fastConvert = nonModifiedConverter.computeIfAbsent(item, i -> {
+                ItemStack convert = actualConvert(original);
+                convert.setCount(1);
+                return convert;
+            }).copy();
+            fastConvert.setCount(original.getCount());
+            return fastConvert;
         }
         return actualConvert(original);
+    }
+
+    public static void clearCaches() {
+        nonModifiedConverter.clear();
+        rejectedWithoutPatch.clear();
     }
 
     private static ItemStack actualConvert(ItemStack original) {
@@ -65,6 +93,9 @@ public class ModularItemStackConverter {
         }
         if (ModularItem.isModularItem(converted)) {
             return converted;
+        }
+        if (original.getComponentsPatch().isEmpty()) {
+            rejectedWithoutPatch.add(original.getItem());
         }
         return original;
     }

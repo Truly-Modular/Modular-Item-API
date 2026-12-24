@@ -108,8 +108,9 @@ public record ModuleSwapLootFunction(
                     lootContext.getRandom()).toRecord().writeToItem(modular);
             modular = ItemIdProperty.changeId(modular);
             ComponentApplyProperty.updateItemStack(modular,null);
+            return modular;
         }
-        return modular;
+        return stack;
     }
 
     MutableModuleInstance randomizeModuleAndChildren(MutableModuleInstance moduleInstance, Material fallBackMaterial, RandomSource randomSource) {

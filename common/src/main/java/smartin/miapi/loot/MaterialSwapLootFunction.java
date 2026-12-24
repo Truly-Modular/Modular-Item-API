@@ -141,11 +141,12 @@ public record MaterialSwapLootFunction(
                 root.toRecord().writeToItem(modular);
                 modular = ItemIdProperty.changeId(modular);
                 ComponentApplyProperty.updateItemStack(modular, null);
+                return modular;
             } catch (RuntimeException e) {
                 Miapi.LOGGER.error("Issue during Material Swap", e);
             }
         }
-        return modular;
+        return stack;
     }
 
     MutableModuleInstance randomizeMaterialAndChildren(MutableModuleInstance moduleInstance, Material fallBackMaterial, RandomSource randomSource) {
